@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Weihnachts-Schnitzeljagd</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --warn:#f59e0b; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+    .box { max-width:560px; margin:0 auto; background:var(--card); border-radius:16px; padding:22px; box-shadow:0 12px 30px rgba(0,0,0,.35); }
+    h1 { margin:0 0 8px; font-size:1.4rem; }
+    p.muted { color:var(--muted); margin:0 0 16px; line-height:1.45; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    button { background:#334155; color:var(--text); border:0; border-radius:10px; padding:12px 14px; font-size:1rem; cursor:pointer; }
+    button.primary { background:var(--accent); color:#052e16; font-weight:700; }
+    button.hint { background:#475569; font-size:.9rem; margin-top:10px; }
+    input { width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:var(--text); font-size:1rem; margin:10px 0; }
+    .tag { display:inline-block; background:#0f172a; color:#38bdf8; padding:4px 10px; border-radius:999px; font-size:.85rem; margin-bottom:10px; }
+    .notice { background:#0f172a; border-left:4px solid var(--warn); padding:12px; border-radius:8px; margin:12px 0; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  </style>
+</head>
+<body>
+<div class="box" id="app"></div>
+<script>
+const KIDS = {
+  jael: {
+    name: "Jael", lang: "de", pin: "4826",
+    pinPrompt: "Löse kurz: 6 × 8 = ? (erste 2 Ziffern) und 13 × 2 = ? (letzte 2 Ziffern) → 4-stellige PIN",
+    ball: "Kugel mit KREIS / 1 Punkt",
+    duo: { s03: "Duo mit Yves: Er nennt das englische Wort, du ordnest die Zahl zu.", s07: "Duo mit Noah: Du liest, Noah prüft das Versteck." },
+    steps: [
+      { id:"s01", title:"Station 1 – Badezimmer EG", riddle:"Wie viele Ecken hat ein Quadrat plus die Anzahl Seiten eines Dreiecks? (Code: 7)", code:"7", hint:"4 + 3 = ?", next:"Gehe in die Küche zum Abfall unter dem Schüttstein (s03)." },
+      { id:"s03", title:"Station 2 – Küche (Duo mit Yves)", riddle:"Kombiniert eure Hinweise: Wie heisst 'waste' auf Deutsch? (Code: abfall)", code:"abfall", hint:"Denk an den Eimer unter dem Schüttstein.", next:"Weiter zum Vorratsschrank im UG (s09)." },
+      { id:"s09", title:"Station 3 – UG Schokoladenschublade", riddle:"Symmetrie-Code: Welche Zahl bleibt gespiegelt lesbar? (Code: 8)", code:"8", hint:"Eine runde Ziffer mit zwei Schlaufen.", next:"Nach oben: Sep. WC Spiegelschrank (s07)." },
+      { id:"s07", title:"Station 4 – Finale Vorbereitung", riddle:"Gib deinen Final-Teilcode ein: JAEL-ROT", code:"JAEL-ROT", hint:"Steht direkt in der Frage.", next:"Finale freigeschaltet!" }
+    ]
+  },
+  yves: {
+    name: "Yves", lang: "en", pin: "7290",
+    pinPrompt: "Start PIN: (9 × 8) = ? (first 2 digits), (30 × 3) = ? (last 2 digits)",
+    ball: "Ornament with STAR / 2 dots",
+    duo: { s03: "Duo with Jael: Share the English term for her clue.", s05: "Duo with Nico: Explain why the bookshelf tag works." },
+    steps: [
+      { id:"s04", title:"Station 1 – Windfang Shoe Drawer", riddle:"Quick logic: 2, 6, 18, ? (Code: 54)", code:"54", hint:"Multiply by 3 each time.", next:"Head to Kitchen waste drawer (s03)." },
+      { id:"s03", title:"Station 2 – Kitchen (Duo with Jael)", riddle:"Decode together: 3-letter word for 'tree' trunk base? (Code: rot)", code:"rot", hint:"Check Jael's final code hint too.", next:"Go upstairs to corridor bookshelf (s05)." },
+      { id:"s05", title:"Station 3 – Bookshelf", riddle:"What number comes next in binary 101? (Code: 5)", code:"5", hint:"4 + 0 + 1.", next:"Down to boiler in laundry room (s10)." },
+      { id:"s10", title:"Station 4 – Final Key", riddle:"Enter your final code: YVES-GOLD", code:"YVES-GOLD", hint:"Type YVES-GOLD.", next:"Final unlocked!" }
+    ]
+  },
+  nico: {
+    name: "Nico", lang: "de", pin: "3615",
+    pinPrompt: "Herleiten: 3 × 12 = 36, und 3 × 5 = 15 → 4-stellige PIN",
+    ball: "Kugel mit DREIECK / 3 Punkte",
+    duo: { s05: "Duo mit Yves: Warum klebt NFC nicht direkt auf Metall?", s06: "Duo mit Noah: Sucht zusammen auf dem Holz-Badewannenbrett." },
+    steps: [
+      { id:"s04", title:"Station 1 – Windfang Schuhschrank", riddle:"Warum ist ein Tag im Schuhschrank trocken? Weil er ___ liegt. (Code: geschuetzt)", code:"geschuetzt", hint:"Ein Wort für 'gut aufgehoben'.", next:"Hoch zum Bücherregal (s05)." },
+      { id:"s05", title:"Station 2 – Bücherregal (Duo mit Yves)", riddle:"Wie viele Ebenen hat ein Haus mit EG, OG und UG? (Code: 3)", code:"3", hint:"Zähl die Stockwerke.", next:"Bad OG: Holz-Badewannenablage mit Duschmitteln (s06)." },
+      { id:"s06", title:"Station 3 – Holz-Badewannenablage", riddle:"Ursache-Wirkung: Wasser kühlt ab, wenn es ___ verliert. (Code: waerme)", code:"waerme", hint:"Gegenteil von Kälte.", next:"Lagerraum Winter-Kleiderschrank (s11)." },
+      { id:"s11", title:"Station 4 – Final-Code", riddle:"Gib ein: NICO-BLAU", code:"NICO-BLAU", hint:"Grossbuchstaben mit Bindestrich.", next:"Finale freigeschaltet!" }
+    ]
+  },
+  noah: {
+    name: "Noah", lang: "de", pin: "1428",
+    pinPrompt: "Sanfter Start: 7 × 2 = 14, und 14 × 2 = 28 → 4-stellige PIN",
+    ball: "Kugel mit QUADRAT / 4 Punkte",
+    duo: { s06: "Duo mit Nico: Gemeinsam auf dem Holz-Badewannenbrett prüfen.", s07: "Duo mit Jael: Gemeinsam hinter den Spiegel schauen." },
+    steps: [
+      { id:"s08", title:"Station 1 – Eltern Bilderregal", riddle:"Einfach rechnen: 10 + 10 = ? (Code: 20)", code:"20", hint:"Zwei Zehner.", next:"Ab ins Bad OG zur Holz-Badewannenablage (s06)." },
+      { id:"s06", title:"Station 2 – Holz-Badewannenablage", riddle:"Welche Farbe hat Schnee? (Code: weiss)", code:"weiss", hint:"Ganz einfach.", next:"Sep. WC Spiegelschrank (s07)." },
+      { id:"s07", title:"Station 3 – Sep. WC", riddle:"Wie viele Finger hat eine Hand? (Code: 5)", code:"5", hint:"Zähl an deiner Hand.", next:"Letzter Schritt: Final-Code eingeben." },
+      { id:"s01", title:"Station 4 – Final-Code", riddle:"Gib ein: NOAH-GRUEN", code:"NOAH-GRUEN", hint:"Tippe NOAH-GRUEN.", next:"Finale freigeschaltet!" }
+    ]
+  }
+};
+
+const params = new URLSearchParams(location.search);
+const scanId = (params.get("s") || "").toLowerCase();
+const stateKey = "hunt_state_v1";
+const state = JSON.parse(localStorage.getItem(stateKey) || '{"active":null,"progress":{}}');
+const app = document.getElementById("app");
+
+function save() { localStorage.setItem(stateKey, JSON.stringify(state)); }
+
+function renderLogin(selectedKey = null) {
+  if (!selectedKey) {
+    app.innerHTML = `
+      <h1>Weihnachts-Schnitzeljagd</h1>
+      <p class="muted">Wähle dein Profil und löse das Start-Rätsel für deine PIN.</p>
+      <div class="grid">
+        ${Object.entries(KIDS).map(([k,v]) => `<button onclick="renderLogin('${k}')">${v.name}</button>`).join("")}
+      </div>`;
+    return;
+  }
+  const kid = KIDS[selectedKey];
+  app.innerHTML = `
+    <span class="tag">${kid.name}</span>
+    <h1>${kid.lang === "en" ? "PIN Unlock" : "PIN-Starträtsel"}</h1>
+    <p class="muted">${kid.pinPrompt}</p>
+    <input id="pinInput" placeholder="4-stellige PIN" inputmode="numeric" />
+    <button class="primary" id="pinBtn">${kid.lang === "en" ? "Unlock" : "Freischalten"}</button>
+    <button class="hint" onclick="alert('${kid.pin.slice(0,2)}.. / Tipp: prüfe die Rechenschritte')">${kid.lang === "en" ? "Need a hint?" : "Kleiner Tipp"}</button>
+    <div id="msg"></div>
+    <div class="row"><button onclick="renderLogin(null)">← Zurück</button></div>`;
+  document.getElementById("pinBtn").onclick = () => {
+    const val = document.getElementById("pinInput").value.trim();
+    if (val === kid.pin) {
+      state.active = selectedKey;
+      save();
+      renderHunt();
+    } else {
+      document.getElementById("msg").innerHTML = `<div class="notice">${kid.lang === "en" ? "Not quite yet — try the hint above." : "Noch nicht ganz – nutze den Tipp oben."}</div>`;
+    }
+  };
+}
+
+function renderHunt() {
+  const kidKey = state.active;
+  const kid = KIDS[kidKey];
+  const prog = state.progress[kidKey] || { step: 0, doneCodes: [] };
+  const stepObj = kid.steps[prog.step] || null;
+  const duoText = scanId && kid.duo[scanId] ? `<div class="notice"><strong>Team-Check:</strong> ${kid.duo[scanId]}</div>` : "";
+  const scanInfo = scanId ? `<span class="tag">Scan: ${scanId}</span>` : "";
+
+  if (!stepObj) {
+    app.innerHTML = `
+      <span class="tag">${kid.name}</span>
+      <h1>${kid.lang === "en" ? "Final Ornament!" : "Finale am Weihnachtsbaum!"}</h1>
+      <p class="muted">${kid.lang === "en" ? "Look for your ornament:" : "Suche am Baum nach deiner Markierung:"} <strong>${kid.ball}</strong></p>
+      <div class="row"><button onclick="state.active=null;save();renderLogin()">Profil wechseln</button></div>`;
+    return;
+  }
+
+  const mismatch = scanId && scanId !== stepObj.id
+    ? `<div class="notice">${kid.lang === "en" ? "Different route tag scanned — keep going to" : "Anderer Pfad-Tag gescannt – dein nächstes Ziel ist"} <strong>${stepObj.title}</strong>.</div>`
+    : "";
+
+  app.innerHTML = `
+    ${scanInfo} <span class="tag">${kid.name}</span>
+    <h1>${stepObj.title}</h1>
+    ${duoText}
+    ${mismatch}
+    <p class="muted">${stepObj.riddle}</p>
+    <input id="ans" placeholder="${kid.lang === "en" ? "Enter code" : "Code eingeben"}" />
+    <button class="primary" id="checkBtn">${kid.lang === "en" ? "Check" : "Prüfen"}</button>
+    <button class="hint" id="hintBtn">${kid.lang === "en" ? "Show hint" : "Tipp anzeigen"}</button>
+    <div id="feedback"></div>
+    <div class="row">
+      <button onclick="state.active=null;save();renderLogin()">Profil wechseln</button>
+    </div>`;
+
+  document.getElementById("hintBtn").onclick = () => {
+    document.getElementById("feedback").innerHTML = `<div class="notice">${stepObj.hint}</div>`;
+  };
+  document.getElementById("checkBtn").onclick = () => {
+    const val = document.getElementById("ans").value.trim().toLowerCase();
+    if (val === stepObj.code.toLowerCase()) {
+      prog.doneCodes.push(stepObj.code);
+      prog.step += 1;
+      state.progress[kidKey] = prog;
+      save();
+      alert(`${stepObj.next}`);
+      renderHunt();
+    } else {
+      document.getElementById("feedback").innerHTML = `<div class="notice">${kid.lang === "en" ? "Almost — try the hint button." : "Fast – probier kurz den Tipp."}</div>`;
+    }
+  };
+}
+
+if (state.active && KIDS[state.active]) renderHunt(); else renderLogin();
+</script>
+</body>
+</html>
