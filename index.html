@@ -7,17 +7,19 @@
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --warn:#f59e0b; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
-    .box { max-width:560px; margin:0 auto; background:var(--card); border-radius:16px; padding:22px; box-shadow:0 12px 30px rgba(0,0,0,.35); }
-    h1 { margin:0 0 8px; font-size:1.4rem; }
-    p.muted { color:var(--muted); margin:0 0 16px; line-height:1.45; }
+    .box { max-width:580px; margin:0 auto; background:var(--card); border-radius:16px; padding:22px; box-shadow:0 12px 30px rgba(0,0,0,.35); }
+    h1 { margin:0 0 8px; font-size:1.35rem; }
+    p.muted { color:var(--muted); margin:0 0 14px; line-height:1.45; }
     .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     button { background:#334155; color:var(--text); border:0; border-radius:10px; padding:12px 14px; font-size:1rem; cursor:pointer; }
     button.primary { background:var(--accent); color:#052e16; font-weight:700; }
     button.hint { background:#475569; font-size:.9rem; margin-top:10px; }
+    button.reset { background:transparent; color:#64748b; font-size:.8rem; padding:6px 0; text-decoration:underline; }
     input { width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:var(--text); font-size:1rem; margin:10px 0; }
-    .tag { display:inline-block; background:#0f172a; color:#38bdf8; padding:4px 10px; border-radius:999px; font-size:.85rem; margin-bottom:10px; }
-    .notice { background:#0f172a; border-left:4px solid var(--warn); padding:12px; border-radius:8px; margin:12px 0; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .tag { display:inline-block; background:#0f172a; color:#38bdf8; padding:4px 10px; border-radius:999px; font-size:.82rem; margin-bottom:10px; margin-right:6px; }
+    .notice { background:#0f172a; border-left:4px solid var(--warn); padding:12px; border-radius:8px; margin:12px 0; line-height:1.4; }
+    .duo { border-left-color:#38bdf8; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; align-items:center; justify-content:space-between; }
   </style>
 </head>
 <body>
@@ -26,61 +28,94 @@
 const KIDS = {
   jael: {
     name: "Jael", lang: "de", pin: "4826",
-    pinPrompt: "Löse kurz: 6 × 8 = ? (erste 2 Ziffern) und 13 × 2 = ? (letzte 2 Ziffern) → 4-stellige PIN",
+    pinPrompt: "Start-PIN: 6 × 8 (erste 2 Ziffern) und 13 × 2 (letzte 2 Ziffern).",
+    pinHint: "Erste zwei Ziffern knapp unter 50, letzte zwei das Doppelte von 13.",
     ball: "Kugel mit KREIS / 1 Punkt",
-    duo: { s03: "Duo mit Yves: Er nennt das englische Wort, du ordnest die Zahl zu.", s07: "Duo mit Noah: Du liest, Noah prüft das Versteck." },
     steps: [
-      { id:"s01", title:"Station 1 – Badezimmer EG", riddle:"Wie viele Ecken hat ein Quadrat plus die Anzahl Seiten eines Dreiecks? (Code: 7)", code:"7", hint:"4 + 3 = ?", next:"Gehe in die Küche zum Abfall unter dem Schüttstein (s03)." },
-      { id:"s03", title:"Station 2 – Küche (Duo mit Yves)", riddle:"Kombiniert eure Hinweise: Wie heisst 'waste' auf Deutsch? (Code: abfall)", code:"abfall", hint:"Denk an den Eimer unter dem Schüttstein.", next:"Weiter zum Vorratsschrank im UG (s09)." },
-      { id:"s09", title:"Station 3 – UG Schokoladenschublade", riddle:"Symmetrie-Code: Welche Zahl bleibt gespiegelt lesbar? (Code: 8)", code:"8", hint:"Eine runde Ziffer mit zwei Schlaufen.", next:"Nach oben: Sep. WC Spiegelschrank (s07)." },
-      { id:"s07", title:"Station 4 – Finale Vorbereitung", riddle:"Gib deinen Final-Teilcode ein: JAEL-ROT", code:"JAEL-ROT", hint:"Steht direkt in der Frage.", next:"Finale freigeschaltet!" }
+      { id:"s01", title:"Station 1 – Bad EG", riddle:"Wie viele Ecken hat ein Quadrat plus Seiten eines Dreiecks?", code:"7", hint:"4 + 3.", clue:"Wo der Schüttstein Wasser schluckt, wartet das nächste Signal." },
+      { id:"s03", title:"Station 2 – Küche", duo:"Duo mit Yves: Dein Wortteil ist 'snow'. Fügt es mit Yves' Teil zu einem englischen Wort zusammen.", riddle:"Zusammengesetztes englisches Wort?", code:"snowflake", hint:"Schnee + Flocke auf Englisch.", clue:"Tief unten, wo es süss und dunkel ist." },
+      { id:"s09", title:"Station 3 – UG Vorratsschrank", riddle:"Wie viele Spotleuchten leuchten im OG?", code:"5", hint:"Schau im Obergeschoss an die Decke.", clue:"Wo im Winter die dicken Jacken hängen." },
+      { id:"s11", title:"Station 4 – UG Winter-Kleiderschrank", riddle:"Wie viele Türen gibt es im UG?", code:"5", hint:"Zähle die Türen im Kellergeschoss.", clue:"Hinter Glas, wo man sich morgens prüft." },
+      { id:"s07", title:"Station 5 – Sep. WC", riddle:"Wie viele Türen gibt es im EG?", code:"8", hint:"Alle Zimmer- und Nebentüren im Erdgeschoss.", clue:"Zurück zu den Schuhen am Eingang." },
+      { id:"s04", title:"Station 6 – Windfang", riddle:"Wie viele Dachfenster habt ihr insgesamt?", code:"3", hint:"Schräge Fenster im Dach.", clue:"Hoch zu den Bildern, wo die Familie hängt." },
+      { id:"s08", title:"Station 7 – Eltern Bilderregal", riddle:"Wie viele Schubladen hat der Kühlschrank in der Küche?", code:"3", hint:"Unten im Kühlgerät.", clue:"Nach oben auf das Holzbrett über den Blasen." },
+      { id:"s06", title:"Station 8 – Holz-Badewannenablage", riddle:"Durchbreite der Küchentüre in cm (Zahl ohne cm)?", code:"80", hint:"Genau acht Dezimeter.", clue:"Zwischen den Buchrücken im Korridor." },
+      { id:"s05", title:"Station 9 – Bücherregal", riddle:"Wie viele Schrankgriffe hat der Korridor im UG?", code:"14", hint:"Doppelt so viele wie 7.", clue:"Ganz unten beim warmen Herz der Waschküche." },
+      { id:"s10", title:"Station 10 – Waschküche", riddle:"Wie viele Kerzen brennen am Weihnachtsbaum?", code:"36", hint:"Drei Dutzend.", clue:"Finale am Baum freigeschaltet!" }
     ]
   },
   yves: {
     name: "Yves", lang: "en", pin: "7290",
-    pinPrompt: "Start PIN: (9 × 8) = ? (first 2 digits), (30 × 3) = ? (last 2 digits)",
+    pinPrompt: "Start PIN: 9 × 8 (first two digits) and 30 × 3 (last two digits).",
+    pinHint: "Near 70 and just below 100.",
     ball: "Ornament with STAR / 2 dots",
-    duo: { s03: "Duo with Jael: Share the English term for her clue.", s05: "Duo with Nico: Explain why the bookshelf tag works." },
     steps: [
-      { id:"s04", title:"Station 1 – Windfang Shoe Drawer", riddle:"Quick logic: 2, 6, 18, ? (Code: 54)", code:"54", hint:"Multiply by 3 each time.", next:"Head to Kitchen waste drawer (s03)." },
-      { id:"s03", title:"Station 2 – Kitchen (Duo with Jael)", riddle:"Decode together: 3-letter word for 'tree' trunk base? (Code: rot)", code:"rot", hint:"Check Jael's final code hint too.", next:"Go upstairs to corridor bookshelf (s05)." },
-      { id:"s05", title:"Station 3 – Bookshelf", riddle:"What number comes next in binary 101? (Code: 5)", code:"5", hint:"4 + 0 + 1.", next:"Down to boiler in laundry room (s10)." },
-      { id:"s10", title:"Station 4 – Final Key", riddle:"Enter your final code: YVES-GOLD", code:"YVES-GOLD", hint:"Type YVES-GOLD.", next:"Final unlocked!" }
+      { id:"s04", title:"Station 1 – Windfang", riddle:"Sequence: 2, 6, 18, ... What number comes next?", code:"54", hint:"Multiply by 3.", clue:"Where waste disappears under the sink." },
+      { id:"s03", title:"Station 2 – Kitchen", duo:"Duo with Jael: Your word part is 'flake'. Combine it with Jael's word into one English word.", riddle:"Combined English word?", code:"snowflake", hint:"Snow + flake.", clue:"Climb up where spines stand in rows." },
+      { id:"s05", title:"Station 3 – Bookshelf", riddle:"What is binary 101 in decimal?", code:"5", hint:"4 + 0 + 1.", clue:"Hot metal heart in the basement." },
+      { id:"s10", title:"Station 4 – Laundry Room", riddle:"How many drawers/compartments does the freezer in the UG have?", code:"7", hint:"Check the Tiefkühler in the cellar.", clue:"Back to the wooden plank above the bubbles." },
+      { id:"s06", title:"Station 5 – Bath Plank", riddle:"How many roof windows (Dachfenster) do you have?", code:"3", hint:"Count the slanted skylights.", clue:"Where winter coats hibernate." },
+      { id:"s11", title:"Station 6 – Storage Room", riddle:"Doorway height of the cellar stairs in cm (number only)?", code:"184", hint:"Just under 190 cm.", clue:"Under the sink in the ground-floor bath." },
+      { id:"s01", title:"Station 7 – Bath GF", riddle:"How many doors are on the ground floor (EG)?", code:"8", hint:"Count all EG doors.", clue:"Where the sweet stash hides." },
+      { id:"s09", title:"Station 8 – Pantry Drawer", riddle:"How many windows are on the upper floor (excluding roof windows)?", code:"4", hint:"Standard OG windows.", clue:"Behind the mirror in the small WC." },
+      { id:"s07", title:"Station 9 – Small WC", riddle:"What is 15% of 200?", code:"30", hint:"30 out of 200.", clue:"Up by the family frames." },
+      { id:"s08", title:"Station 10 – Parents Shelf", riddle:"How many candles are on the Christmas tree?", code:"36", hint:"Three dozen.", clue:"Final unlocked!" }
     ]
   },
   nico: {
     name: "Nico", lang: "de", pin: "3615",
-    pinPrompt: "Herleiten: 3 × 12 = 36, und 3 × 5 = 15 → 4-stellige PIN",
+    pinPrompt: "Herleiten: 3 × 12 (erste 2 Ziffern) und 3 × 5 (letzte 2 Ziffern).",
+    pinHint: "Drei Dutzend und eine Viertelstunde in Minuten.",
     ball: "Kugel mit DREIECK / 3 Punkte",
-    duo: { s05: "Duo mit Yves: Warum klebt NFC nicht direkt auf Metall?", s06: "Duo mit Noah: Sucht zusammen auf dem Holz-Badewannenbrett." },
     steps: [
-      { id:"s04", title:"Station 1 – Windfang Schuhschrank", riddle:"Warum ist ein Tag im Schuhschrank trocken? Weil er ___ liegt. (Code: geschuetzt)", code:"geschuetzt", hint:"Ein Wort für 'gut aufgehoben'.", next:"Hoch zum Bücherregal (s05)." },
-      { id:"s05", title:"Station 2 – Bücherregal (Duo mit Yves)", riddle:"Wie viele Ebenen hat ein Haus mit EG, OG und UG? (Code: 3)", code:"3", hint:"Zähl die Stockwerke.", next:"Bad OG: Holz-Badewannenablage mit Duschmitteln (s06)." },
-      { id:"s06", title:"Station 3 – Holz-Badewannenablage", riddle:"Ursache-Wirkung: Wasser kühlt ab, wenn es ___ verliert. (Code: waerme)", code:"waerme", hint:"Gegenteil von Kälte.", next:"Lagerraum Winter-Kleiderschrank (s11)." },
-      { id:"s11", title:"Station 4 – Final-Code", riddle:"Gib ein: NICO-BLAU", code:"NICO-BLAU", hint:"Grossbuchstaben mit Bindestrich.", next:"Finale freigeschaltet!" }
+      { id:"s04", title:"Station 1 – Windfang", riddle:"Warum hält ein Tag im Schuhschrank länger als draussen? (1 Wort, ae statt ä)", code:"geschuetzt", hint:"Gut aufgehoben.", clue:"Von unten nach oben im Regal – welches Fach trägt das Geheimnis?" },
+      { id:"s05", title:"Station 2 – Bücherregal", riddle:"Wie viele Türen gibt es im UG?", code:"5", hint:"Zähle die Kellertüren.", clue:"Tauche ab – aber nur gedanklich – auf dem Holzbrett." },
+      { id:"s06", title:"Station 3 – Holz-Badewannenablage", duo:"Duo mit Noah: Du kennst die Stufen UG → EG (auswendig!), Noah zählt EG → OG. Addiert beide Zahlen.", riddle:"Summe beider Treppen?", code:"28", hint:"Deine Stufen + Noahs Stufen.", clue:"Dort, wo im Winter die Daunen ruhen." },
+      { id:"s11", title:"Station 4 – Lagerraum", riddle:"Wie viele Akku-Elemente hat euer Solarspeicher?", code:"7", hint:"Zähl die Module am Speicher.", clue:"Ganz nach oben, wo der Spiegel wacht." },
+      { id:"s07", title:"Station 5 – Sep. WC", riddle:"Wie viele OG-Fenster habt ihr (ohne Dachfenster)?", code:"4", hint:"Normale Fenster im Obergeschoss.", clue:"Zurück ins EG, wo der Schüttstein wartet." },
+      { id:"s03", title:"Station 6 – Küche", riddle:"Wie viele Schubladen hat der Kühlschrank in der Küche?", code:"3", hint:"Unten im Kühlgerät.", clue:"Unter dem Waschbecken im EG." },
+      { id:"s01", title:"Station 7 – Bad EG", riddle:"Wie viele Schrankgriffe hat der Korridor im UG?", code:"14", hint:"Doppelt so viele wie 7.", clue:"Bei den süssen Tafeln im Keller." },
+      { id:"s09", title:"Station 8 – UG Vorratsschrank", riddle:"Durchgangshöhe der Kellertreppentüre in cm (Zahl ohne cm)?", code:"184", hint:"Knapp unter 190.", clue:"Zu den Bildern der Eltern." },
+      { id:"s08", title:"Station 9 – Eltern Bilderregal", riddle:"Wie viele Spotleuchten leuchten im OG?", code:"5", hint:"Schau im Obergeschoss an die Decke.", clue:"Warmes Herz in der Waschküche." },
+      { id:"s10", title:"Station 10 – Waschküche", riddle:"Wie viele Fächer/Schubladen hat der Tiefkühler im UG?", code:"7", hint:"Wie die Wochentage.", clue:"Finale am Baum freigeschaltet!" }
     ]
   },
   noah: {
     name: "Noah", lang: "de", pin: "1428",
-    pinPrompt: "Sanfter Start: 7 × 2 = 14, und 14 × 2 = 28 → 4-stellige PIN",
+    pinPrompt: "Start-PIN: 7 × 2 (erste 2 Ziffern), dann × 2 (letzte 2 Ziffern).",
+    pinHint: "Verdopple 7, dann das Ergebnis nochmals.",
     ball: "Kugel mit QUADRAT / 4 Punkte",
-    duo: { s06: "Duo mit Nico: Gemeinsam auf dem Holz-Badewannenbrett prüfen.", s07: "Duo mit Jael: Gemeinsam hinter den Spiegel schauen." },
     steps: [
-      { id:"s08", title:"Station 1 – Eltern Bilderregal", riddle:"Einfach rechnen: 10 + 10 = ? (Code: 20)", code:"20", hint:"Zwei Zehner.", next:"Ab ins Bad OG zur Holz-Badewannenablage (s06)." },
-      { id:"s06", title:"Station 2 – Holz-Badewannenablage", riddle:"Welche Farbe hat Schnee? (Code: weiss)", code:"weiss", hint:"Ganz einfach.", next:"Sep. WC Spiegelschrank (s07)." },
-      { id:"s07", title:"Station 3 – Sep. WC", riddle:"Wie viele Finger hat eine Hand? (Code: 5)", code:"5", hint:"Zähl an deiner Hand.", next:"Letzter Schritt: Final-Code eingeben." },
-      { id:"s01", title:"Station 4 – Final-Code", riddle:"Gib ein: NOAH-GRUEN", code:"NOAH-GRUEN", hint:"Tippe NOAH-GRUEN.", next:"Finale freigeschaltet!" }
+      { id:"s08", title:"Station 1 – Eltern Bilderregal", riddle:"Durchbreite der Küchentüre in cm (Zahl ohne cm)?", code:"80", hint:"Genau acht Dezimeter.", clue:"Auf dem Holzbrett zwischen den Duschmitteln." },
+      { id:"s06", title:"Station 2 – Holz-Badewannenablage", duo:"Duo mit Nico: Zähle die Treppenstufen EG → OG und addiere Nicos Stufen (UG → EG).", riddle:"Summe beider Treppen?", code:"28", hint:"Deine Stufen + Nicos Stufen.", clue:"Kleiner Raum mit eigenem Spiegel." },
+      { id:"s07", title:"Station 3 – Sep. WC", riddle:"Wie viele Spotleuchten gibt es im OG?", code:"5", hint:"Schau im Obergeschoss an die Decke.", clue:"Unter dem Waschbecken im EG." },
+      { id:"s01", title:"Station 4 – Bad EG", riddle:"Wie viele Türen hat das EG?", code:"8", hint:"Zähle die Türen im Erdgeschoss.", clue:"Dort, wo der süsse Vorrat steckt." },
+      { id:"s09", title:"Station 5 – UG Vorratsschrank", riddle:"Wie viele Fächer/Schubladen hat der Tiefkühler im UG?", code:"7", hint:"Wie die Wochentage.", clue:"Zu den Schuhen am Eingang." },
+      { id:"s04", title:"Station 6 – Windfang", riddle:"Translate 'star' to German.", code:"stern", hint:"Leuchtet nachts am Himmel.", clue:"Hoch zu den Büchern im Korridor." },
+      { id:"s05", title:"Station 7 – Bücherregal", riddle:"Wie viele Dachfenster habt ihr?", code:"3", hint:"Schräge Dachfenster zählen.", clue:"Bei den dicken Winterjacken im UG." },
+      { id:"s11", title:"Station 8 – UG Winter-Kleiderschrank", riddle:"Wie viele Türen gibt es im UG?", code:"5", hint:"Alle Türen im Kellergeschoss.", clue:"Zurück zum Abfall unter dem Schüttstein." },
+      { id:"s03", title:"Station 9 – Küche", riddle:"Wie viele Schrankgriffe hat der Korridor im UG?", code:"14", hint:"Doppelt so viele wie 7.", clue:"Warmes Herz in der Waschküche." },
+      { id:"s10", title:"Station 10 – Waschküche", riddle:"Wie viele Kerzen brennen am Weihnachtsbaum?", code:"36", hint:"Drei Dutzend.", clue:"Finale am Baum freigeschaltet!" }
     ]
   }
 };
 
 const params = new URLSearchParams(location.search);
 const scanId = (params.get("s") || "").toLowerCase();
-const stateKey = "hunt_state_v1";
-const state = JSON.parse(localStorage.getItem(stateKey) || '{"active":null,"progress":{}}');
+const STRICT_SCAN = false; // Auf true setzen, wenn der richtige NFC-Tag zwingend gescannt werden muss
+const stateKey = "hunt_state_v4";
+let state = JSON.parse(localStorage.getItem(stateKey) || '{"active":null,"progress":{}}');
 const app = document.getElementById("app");
 
 function save() { localStorage.setItem(stateKey, JSON.stringify(state)); }
+
+function resetAll() {
+  if (confirm("Fortschritt wirklich zurücksetzen?")) {
+    localStorage.removeItem(stateKey);
+    state = { active: null, progress: {} };
+    renderLogin();
+  }
+}
 
 function renderLogin(selectedKey = null) {
   if (!selectedKey) {
@@ -89,7 +124,8 @@ function renderLogin(selectedKey = null) {
       <p class="muted">Wähle dein Profil und löse das Start-Rätsel für deine PIN.</p>
       <div class="grid">
         ${Object.entries(KIDS).map(([k,v]) => `<button onclick="renderLogin('${k}')">${v.name}</button>`).join("")}
-      </div>`;
+      </div>
+      <div class="row"><button class="reset" onclick="resetAll()">Testlauf zurücksetzen</button></div>`;
     return;
   }
   const kid = KIDS[selectedKey];
@@ -99,17 +135,19 @@ function renderLogin(selectedKey = null) {
     <p class="muted">${kid.pinPrompt}</p>
     <input id="pinInput" placeholder="4-stellige PIN" inputmode="numeric" />
     <button class="primary" id="pinBtn">${kid.lang === "en" ? "Unlock" : "Freischalten"}</button>
-    <button class="hint" onclick="alert('${kid.pin.slice(0,2)}.. / Tipp: prüfe die Rechenschritte')">${kid.lang === "en" ? "Need a hint?" : "Kleiner Tipp"}</button>
+    <button class="hint" id="pinHintBtn">${kid.lang === "en" ? "Need a hint?" : "Kleiner Tipp"}</button>
     <div id="msg"></div>
     <div class="row"><button onclick="renderLogin(null)">← Zurück</button></div>`;
+  document.getElementById("pinHintBtn").onclick = () => {
+    document.getElementById("msg").innerHTML = `<div class="notice">${kid.pinHint}</div>`;
+  };
   document.getElementById("pinBtn").onclick = () => {
-    const val = document.getElementById("pinInput").value.trim();
-    if (val === kid.pin) {
+    if (document.getElementById("pinInput").value.trim() === kid.pin) {
       state.active = selectedKey;
       save();
       renderHunt();
     } else {
-      document.getElementById("msg").innerHTML = `<div class="notice">${kid.lang === "en" ? "Not quite yet — try the hint above." : "Noch nicht ganz – nutze den Tipp oben."}</div>`;
+      document.getElementById("msg").innerHTML = `<div class="notice">${kid.lang === "en" ? "Not quite yet — try the hint." : "Noch nicht ganz – probier den Tipp."}</div>`;
     }
   };
 }
@@ -117,57 +155,66 @@ function renderLogin(selectedKey = null) {
 function renderHunt() {
   const kidKey = state.active;
   const kid = KIDS[kidKey];
-  const prog = state.progress[kidKey] || { step: 0, doneCodes: [] };
+  const prog = state.progress[kidKey] || { step: 0, lastClue: null };
   const stepObj = kid.steps[prog.step] || null;
-  const duoText = scanId && kid.duo[scanId] ? `<div class="notice"><strong>Team-Check:</strong> ${kid.duo[scanId]}</div>` : "";
-  const scanInfo = scanId ? `<span class="tag">Scan: ${scanId}</span>` : "";
 
   if (!stepObj) {
     app.innerHTML = `
       <span class="tag">${kid.name}</span>
       <h1>${kid.lang === "en" ? "Final Ornament!" : "Finale am Weihnachtsbaum!"}</h1>
       <p class="muted">${kid.lang === "en" ? "Look for your ornament:" : "Suche am Baum nach deiner Markierung:"} <strong>${kid.ball}</strong></p>
-      <div class="row"><button onclick="state.active=null;save();renderLogin()">Profil wechseln</button></div>`;
+      <div class="row">
+        <button onclick="state.active=null;save();renderLogin()">Profil wechseln</button>
+        <button class="reset" onclick="resetAll()">Neu starten</button>
+      </div>`;
     return;
   }
 
-  const mismatch = scanId && scanId !== stepObj.id
-    ? `<div class="notice">${kid.lang === "en" ? "Different route tag scanned — keep going to" : "Anderer Pfad-Tag gescannt – dein nächstes Ziel ist"} <strong>${stepObj.title}</strong>.</div>`
-    : "";
+  const scanTag = scanId ? `<span class="tag">Scan: ${scanId}</span>` : "";
+  const duoBox = stepObj.duo ? `<div class="notice duo"><strong>Team-Aufgabe:</strong> ${stepObj.duo}</div>` : "";
+  const clueBox = prog.lastClue ? `<div class="notice"><strong>Hinweis zum Versteck:</strong> ${prog.lastClue}</div>` : "";
+  const locked = STRICT_SCAN && scanId && scanId !== stepObj.id;
 
   app.innerHTML = `
-    ${scanInfo} <span class="tag">${kid.name}</span>
+    ${scanTag}<span class="tag">${kid.name}</span><span class="tag">Schritt ${prog.step + 1}/${kid.steps.length}</span>
     <h1>${stepObj.title}</h1>
-    ${duoText}
-    ${mismatch}
-    <p class="muted">${stepObj.riddle}</p>
-    <input id="ans" placeholder="${kid.lang === "en" ? "Enter code" : "Code eingeben"}" />
-    <button class="primary" id="checkBtn">${kid.lang === "en" ? "Check" : "Prüfen"}</button>
-    <button class="hint" id="hintBtn">${kid.lang === "en" ? "Show hint" : "Tipp anzeigen"}</button>
+    ${clueBox}
+    ${duoBox}
+    ${locked ? `<div class="notice">Falscher Tag gescannt – suche weiter nach dem Hinweis.</div>` : `
+      <p class="muted">${stepObj.riddle}</p>
+      <input id="ans" placeholder="${kid.lang === "en" ? "Enter answer" : "Antwort eingeben"}" />
+      <button class="primary" id="checkBtn">${kid.lang === "en" ? "Check" : "Prüfen"}</button>
+      <button class="hint" id="hintBtn">${kid.lang === "en" ? "Show hint" : "Tipp anzeigen"}</button>
+    `}
     <div id="feedback"></div>
     <div class="row">
       <button onclick="state.active=null;save();renderLogin()">Profil wechseln</button>
+      <button class="reset" onclick="resetAll()">Neu starten</button>
     </div>`;
 
-  document.getElementById("hintBtn").onclick = () => {
+  const hintBtn = document.getElementById("hintBtn");
+  if (hintBtn) hintBtn.onclick = () => {
     document.getElementById("feedback").innerHTML = `<div class="notice">${stepObj.hint}</div>`;
   };
-  document.getElementById("checkBtn").onclick = () => {
+  const checkBtn = document.getElementById("checkBtn");
+  if (checkBtn) checkBtn.onclick = () => {
     const val = document.getElementById("ans").value.trim().toLowerCase();
     if (val === stepObj.code.toLowerCase()) {
-      prog.doneCodes.push(stepObj.code);
+      prog.lastClue = stepObj.clue;
       prog.step += 1;
       state.progress[kidKey] = prog;
       save();
-      alert(`${stepObj.next}`);
+      alert(stepObj.clue);
       renderHunt();
     } else {
-      document.getElementById("feedback").innerHTML = `<div class="notice">${kid.lang === "en" ? "Almost — try the hint button." : "Fast – probier kurz den Tipp."}</div>`;
+      document.getElementById("feedback").innerHTML = `<div class="notice">${kid.lang === "en" ? "Almost — try the hint." : "Fast – probier kurz den Tipp."}</div>`;
     }
   };
 }
 
 if (state.active && KIDS[state.active]) renderHunt(); else renderLogin();
 </script>
+</body>
+</html>
 </body>
 </html>
