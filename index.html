@@ -61,7 +61,7 @@ const HAUS = {
   solarModule: 7, stufenUGEG: 13, stufenEGOG: 15, kerzenBaum: 36
 };
 const HAUS_TEXT = {
-  tuerenEG:"Türen im EG", tuerenUG:"Türen im UG", spotsOG:"Spotleuchten im OG", fensterOG:"Fenster im OG ohne Dachfenster",
+  tuerenEG:"Türen im EG", tuerenUG:"Türen im UG", spotsOG:"Einbauspots im Korridor OG (ohne Bad)", fensterOG:"Fenster im OG ohne Dachfenster",
   dachfenster:"Dachfenster", kuehlschrankSchubladen:"Schubladen im Kühlschrank (Küche)", tiefkuehlerFaecher:"Fächer/Schubladen im Tiefkühler (UG)",
   griffeUG:"Schrankgriffe im Korridor UG", solarModule:"Module im Solarspeicher", stufenUGEG:"Stufen UG bis EG", stufenEGOG:"Stufen EG bis OG", kerzenBaum:"Kerzen am Weihnachtsbaum"
 };
@@ -92,7 +92,7 @@ const DUOS = {
     jael:{ q:"Wie viele Module hat euer Solarspeicher?", a:HAUS.solarModule, h:"Schau das Gerät von vorne an und zähle die einzelnen Blöcke." },
     nico:{ q:"Wie viele Fächer und Schubladen hat der Tiefkühler im UG?", a:HAUS.tiefkuehlerFaecher, h:"So viele, wie die Woche Tage hat." } } },
   yvesNoah: { parts:{
-    yves:{ q:"How many ceiling spotlights are there upstairs (OG)?", a:HAUS.spotsOG, h:"Go upstairs, look up and count each one once." },
+    yves:{ q:"How many ceiling spotlights are there in the upstairs corridor (Korridor OG)?", a:HAUS.spotsOG, h:"Only the corridor counts, not the bathroom. Look up and count each one once." },
     noah:{ q:"Wie viele Türen gibt es im EG?", a:HAUS.tuerenEG, h:"Mach eine Runde durchs EG und zähle jede Tür nur einmal." } } },
   jaelNoah: { parts:{
     jael:{ q:"Wie viele Dachfenster hat euer Haus?", a:HAUS.dachfenster, h:"Die schrägen Fenster ganz oben." },
@@ -110,9 +110,9 @@ const KIDS = {
     steps:[
       { tag:"04", hunt:"Paarweise warten wir im Dunkeln. Erst wenn du gehst, dürfen wir mit.", q:"Du mischst Druckfarben: Cyan und Gelb. Welche Farbe entsteht?", a:["grün","green"], h:"Die Farbe des Weihnachtsbaums." },
       { tag:"06", hunt:"Eine Brücke aus Holz. Darunter ist manchmal ein Meer aus Schaum.", q:"Zähle die Türen im EG und die Türen im UG. Multipliziere die beiden Zahlen.", a:HAUS.tuerenEG*HAUS.tuerenUG, h:"Zähle jede Tür nur einmal, auch wenn du sie von zwei Seiten siehst." },
-      { tag:"11", hunt:"Hier macht der Sommer Winterschlaf, ordentlich auf Bügeln.", duo:"jaelYves" },
-      { tag:"07", hunt:"Ich zeige dir dein Gesicht, aber mein Geheimnis liegt dahinter. Der Raum ist klein.", q:"Ein Geschenk kostet mit 20 % Rabatt noch 40 Franken. Wie viel kostete es vorher?", a:50, h:"40 Franken sind 80 % vom alten Preis. Wie viel sind 10 %?" },
-      { tag:"05", hunt:"Tausend Welten stehen hier Rücken an Rücken. Such von unten nach oben.", q:"Zähle die Spotleuchten im OG. Rechne 2 hoch diese Zahl.", a:2**HAUS.spotsOG, h:"2 hoch 3 heisst 2 × 2 × 2. Mach es gleich mit deiner Zahl." },
+      { tag:"11", hunt:"Hier machen die Winterjacken Sommerschlaf, ordentlich auf Bügeln.", duo:"jaelYves" },
+      { tag:"07", hunt:"Diesen Spiegel kennst du besser als alle anderen im Haus. Öffne ihn.", q:"Ein Geschenk kostet mit 20 % Rabatt noch 40 Franken. Wie viel kostete es vorher?", a:50, h:"40 Franken sind 80 % vom alten Preis. Wie viel sind 10 %?" },
+      { tag:"05", hunt:"Tausend Welten stehen hier Rücken an Rücken. Such von unten nach oben.", q:"Zähle die Einbauspots im Korridor OG. Rechne 2 hoch diese Zahl.", a:2**HAUS.spotsOG, h:"Nur der Korridor zählt, nicht das Bad. 2 hoch 3 heisst 2 × 2 × 2. Mach es gleich mit deiner Zahl." },
       { tag:"09", hunt:"Kakao, Zucker, Milch: Unter der Erde liegt ein Schatz, den man ziehen muss.", duo:"jaelNico" },
       { tag:"03", hunt:"Wo Teller baden gehen, lässt sich daneben etwas herausziehen.", q:"Ein Schneekristall hat die Form eines regelmässigen Sechsecks. Wie viele Grad hat ein einzelner Innenwinkel?", a:120, h:"Alle sechs Winkel zusammen ergeben 720 Grad." },
       { tag:"08", hunt:"Eine schmale Bühne an der Wand. Die Schauspieler stehen still und sind gerahmt.", duo:"jaelNoah" },
@@ -130,7 +130,7 @@ const KIDS = {
       { tag:"09", hunt:"Sweet loot, hidden low in the house. Pull to open the chest.", q:"You start with 5 lives and lose 2. A power-up doubles what is left. How many lives?", a:6, h:"First subtract, then double." },
       { tag:"01", hunt:"Clean hands start here, on the ground floor. The pipe below guards the secret.", duo:"yvesNoah" },
       { tag:"05", hunt:"Thousands of worlds, no screen. Scan the rows from bottom to top.", q:"Crack the code: H B N F. Move every letter one step back in the alphabet.", a:"game", h:"H becomes G." },
-      { tag:"11", hunt:"Summer skins are stored here until the season changes.", duo:"yvesNico" },
+      { tag:"11", hunt:"Winter skins are stored here all summer, deep down in the house.", duo:"yvesNico" },
       { tag:"04", hunt:"Always in pairs, always at the door, ready to run.", q:"Count the upstairs windows (OG). Leave out the roof windows.", a:HAUS.fensterOG, h:"Check every room upstairs. Only the straight windows count." },
       { tag:"07", hunt:"Your twin lives here and copies every move. Look behind him, in a very small room.", q:"Count the roof windows (Dachfenster) in your house.", a:HAUS.dachfenster, h:"Only the slanted ones." }
     ] },
@@ -139,14 +139,14 @@ const KIDS = {
     symbol:"▲", dots:3, ball:"Kugel mit Dreieck und 3 Punkten",
     steps:[
       { tag:"05", hunt:"Wir haben Rücken, aber keine Beine. Wir haben Blätter, sind aber kein Baum. Such von unten nach oben.", q:"1, 2, 4, 7, 11, … Welche Zahl kommt als Nächstes?", a:16, h:"Schau, wie der Abstand jedes Mal um 1 wächst." },
-      { tag:"07", hunt:"Hebst du links die Hand, hebt der andere sie auch. Such hinter ihm, im kleinsten Raum.", q:"Vorgestern war Montag. Welcher Tag ist übermorgen?", a:["freitag"], h:"Finde zuerst heraus, welcher Tag heute ist." },
+      { tag:"07", hunt:"Im kleinen Raum mit WC schaut dir jemand entgegen, der genau aussieht wie du. Öffne die Tür vor seiner Nase.", q:"Vorgestern war Montag. Welcher Tag ist übermorgen?", a:["freitag"], h:"Finde zuerst heraus, welcher Tag heute ist." },
       { tag:"10", hunt:"Ich koche nicht und mache doch Wasser heiss. In meinem Zimmer wird viel gewaschen.", duo:"nicoNoah" },
       { tag:"01", hunt:"Oben läuft das Wasser über die Hände, unten verschwindet es im Rohr. Öffne die Tür zum Rohr.", q:"Anna steht vor Ben. Carla steht hinter Ben. Wer steht in der Mitte?", a:["ben"], h:"Zeichne drei Punkte auf und schreibe die Namen dazu." },
-      { tag:"11", hunt:"Draussen ist es mir zu kalt. Ich hänge im Keller und warte auf den Juli.", q:"Wie viele Türen gibt es im EG?", a:HAUS.tuerenEG, h:"Mach eine Runde durchs EG und zähle jede Tür nur einmal." },
+      { tag:"11", hunt:"Im Sommer hängen die dicken Winterjacken bei mir im Keller. Öffne meine Türen.", q:"Wie viele Türen gibt es im EG?", a:HAUS.tuerenEG, h:"Mach eine Runde durchs EG und zähle jede Tür nur einmal." },
       { tag:"08", hunt:"Wir stehen an der Wand und fallen nicht herunter. Nachts schlafen zwei Grosse bei uns.", duo:"jaelNico" },
-      { tag:"04", hunt:"Ich habe eine Zunge, aber keinen Mund. Mein Zuhause ist gleich beim Eingang.", q:"Ich gehe hinauf und hinunter und bewege mich doch nie. Was bin ich?", a:["treppe","dietreppe","einetreppe"], h:"Du bist heute schon oft auf mir gelaufen." },
+      { tag:"04", hunt:"Wir sind immer zu zweit und haben Sohlen. Kommst du nach Hause, versorgst du uns gleich beim Eingang.", q:"Ich gehe hinauf und hinunter und bewege mich doch nie. Was bin ich?", a:["treppe","dietreppe","einetreppe"], h:"Du bist heute schon oft auf mir gelaufen." },
       { tag:"09", hunt:"Eckig, braun und süss. Wer uns findet, muss an etwas ziehen, ganz unten im Haus.", duo:"yvesNico" },
-      { tag:"06", hunt:"Ich liege quer über der Wanne und werde selten nass. Schau, was unter mir ist.", q:"Wie viele Spotleuchten gibt es im OG?", a:HAUS.spotsOG, h:"Geh ins OG und schau an die Decke." },
+      { tag:"06", hunt:"Ich liege quer über der Wanne und werde selten nass. Schau, was unter mir ist.", q:"Wie viele Einbauspots gibt es im Korridor OG?", a:HAUS.spotsOG, h:"Schau im Korridor an die Decke. Das Bad zählt nicht." },
       { tag:"03", hunt:"Hier wird abgewaschen, aber nicht geduscht. Zieh auf, was gleich daneben ist.", q:"Zähle die Dachfenster und die Schubladen im Kühlschrank. Wie viele sind es zusammen?", a:HAUS.dachfenster+HAUS.kuehlschrankSchubladen, h:"Zähle beides einzeln und rechne dann plus." }
     ] },
   noah: { name:"Noah", lang:"de", pin:"1428",
@@ -154,7 +154,7 @@ const KIDS = {
     symbol:"■", dots:4, ball:"Kugel mit Quadrat und 4 Punkten",
     steps:[
       { tag:"03", hunt:"Hier nehmen Teller und Tassen ihr Bad. Gleich daneben kannst du etwas aufziehen.", q:"Ich bin aus Schnee und habe oft eine Rübe als Nase. Wer bin ich?", a:["schneemann","einschneemann","derschneemann"], h:"Wenn die Sonne scheint, werde ich immer kleiner." },
-      { tag:"11", hunt:"Die Jacken für warme Tage ruhen sich hier aus, tief unten im Haus.", q:"Wie viele Türen gibt es im UG?", a:HAUS.tuerenUG, h:"Mach eine Runde durchs UG und zähle jede Tür nur einmal." },
+      { tag:"11", hunt:"Wenn es draussen warm ist, ruhen sich hier die Winterjacken aus, tief unten im Haus.", q:"Wie viele Türen gibt es im UG?", a:HAUS.tuerenUG, h:"Mach eine Runde durchs UG und zähle jede Tür nur einmal." },
       { tag:"05", hunt:"Hier wohnen Geschichten dicht nebeneinander. Fang unten an und such nach oben.", duo:"nicoNoah" },
       { tag:"04", hunt:"Kommst du nach Hause, dürfen deine Füsse hier etwas ablegen.", q:"3 Rentiere und 2 Wichtel tanzen. Wie viele Beine tanzen mit?", a:16, h:"Ein Rentier hat 4 Beine, ein Wichtel 2." },
       { tag:"10", hunt:"Dank mir ist dein Duschwasser schön warm. Ich wohne dort, wo die Wäsche sauber wird.", q:"Wie viele Fenster gibt es im OG? Die Dachfenster zählen nicht.", a:HAUS.fensterOG, h:"Schau in jedes Zimmer im OG. Nur die geraden Fenster zählen." },
