@@ -27,7 +27,7 @@
 <body>
 <div class="box" id="app"></div>
 <script>
-const ALLOW_SIMULATED_SCAN = true; // Im Echtbetrieb auf false setzen
+const ALLOW_SIMULATED_SCAN = true; // Für den echten Abend auf false setzen
 const ESCALATION_SECONDS = 300; // 5 Minuten bis zum klaren Ortshinweis
 
 const KIDS = {
@@ -38,11 +38,11 @@ const KIDS = {
     ball: "Kugel mit KREIS / 1 Punkt",
     steps: [
       { id:"s01", title:"Bad EG – Unterschrank", riddle:"Wie viele Ecken hat ein Quadrat plus Seiten eines Dreiecks?", code:"7", hint:"4 + 3.", huntRiddle:"Wo das Abwaschbecken Wasser schluckt, wartet das nächste Signal.", huntFallback:"Küche – Schublade unter dem Abwaschbecken (s03)." },
-      { id:"s03", title:"Küche – Abwaschbecken-Schublade", duo:"Duo mit Yves: Dein Wortteil ist 'snow'. Fügt eure beiden Teile zu einem englischen Wort zusammen.", riddle:"Zusammengesetztes englisches Wort?", code:"snowflake", hint:"Schnee + Flocke auf Englisch.", huntRiddle:"Tief unten, wo es süss und dunkel ist.", huntFallback:"UG Korridor – Schokoladenschublade (s09)." },
-      { id:"s09", title:"UG – Schokoladenschublade", duo:"Duo mit Nico: Addiere deine Zahl zu Nicos Zahl (ohne zu verraten, wie ihr sie ermittelt habt).", riddle:"Gemeinsame Summe?", code:"14", hint:"7 + 7.", huntRiddle:"Dort, wo im Winter die Sommerjacken im Keller hängen.", huntFallback:"UG Lagerraum – Kleiderschrank (s11)." },
+      { id:"s03", title:"Küche – Abwaschbecken-Schublade", duo:"Duo mit Yves: Dein Teil ist 'snow'. Fügt eure beiden Teile zu einem Wort zusammen.", riddle:"Wie heisst das zusammengesetzte Wort?", code:"snowflake", hint:"Schnee + Flocke auf Englisch.", huntRiddle:"Tief unten, wo es süss und dunkel ist.", huntFallback:"UG Korridor – Schokoladenschublade (s09)." },
+      { id:"s09", title:"UG – Schokoladenschublade", duo:"Duo mit Nico: Zähle deine Akku-Elemente (7) und addiere Nicos Zahl.", riddle:"Gemeinsame Summe?", code:"14", hint:"7 + 7.", huntRiddle:"Dort, wo im Winter die Sommerjacken im Keller hängen.", huntFallback:"UG Lagerraum – Kleiderschrank (s11)." },
       { id:"s11", title:"UG – Kleiderschrank", riddle:"Wie viele Türen gibt es im UG?", code:"5", hint:"Zähle die Türen im Kellergeschoss.", huntRiddle:"Hinter Glas, wo man sich morgens prüft.", huntFallback:"Sep. WC – Spiegelschrank innen (s07)." },
       { id:"s07", title:"Sep. WC – Spiegelschrank", riddle:"Wie viele Türen gibt es im EG?", code:"8", hint:"Alle Zimmer- und Nebentüren im Erdgeschoss.", huntRiddle:"Zurück zu den Schuhen am Eingang.", huntFallback:"Windfang – Schuhschrank (s04)." },
-      { id:"s04", title:"Windfang – Schuhschrank", duo:"Duo mit Noah: Addiere deine Zahl zu Noahs Zahl.", riddle:"Gemeinsame Summe?", code:"6", hint:"3 + 3.", huntRiddle:"Hoch zu den Auflageregalen, auf denen Bilder stehen.", huntFallback:"Elternschlafzimmer – Bilder-Auflageregal (s08)." },
+      { id:"s04", title:"Windfang – Schuhschrank", duo:"Duo mit Noah: Addiere deine Dachfenster (3) zu Noahs Zahl.", riddle:"Gemeinsame Summe?", code:"6", hint:"3 + 3.", huntRiddle:"Hoch zu den Auflageregalen, auf denen Bilder stehen.", huntFallback:"Elternschlafzimmer – Bilder-Auflageregal (s08)." },
       { id:"s08", title:"Eltern – Bilder-Auflageregal", riddle:"Wie viele Schubladen hat der Kühlschrank in der Küche?", code:"3", hint:"Unten im Kühlgerät.", huntRiddle:"Tauche ab – unter dem Holzbrett über den Blasen.", huntFallback:"Bad OG – unter Holz-Badewannenablage (s06)." },
       { id:"s06", title:"Bad OG – unter Holz-Badewannenablage", riddle:"Durchbreite der Küchentüre in cm (Zahl ohne cm)?", code:"80", hint:"Genau acht Dezimeter.", huntRiddle:"Von unten nach oben zwischen den Buchrücken.", huntFallback:"Korridor OG – Bücherregal (s05)." },
       { id:"s05", title:"Korridor OG – Bücherregal", riddle:"Wie viele Schrankgriffe hat der Korridor im UG?", code:"14", hint:"Doppelt so viele wie 7.", huntRiddle:"Ganz unten beim warmen Herz der Waschküche.", huntFallback:"Waschküche – Boiler (s10)." },
@@ -56,14 +56,14 @@ const KIDS = {
     ball: "Ornament with STAR / 2 dots",
     steps: [
       { id:"s04", title:"Windfang – Shoe Drawer", riddle:"Sequence: 2, 6, 18, ... What number comes next?", code:"54", hint:"Multiply by 3.", huntRiddle:"Where waste disappears under the Abwaschbecken.", huntFallback:"Kitchen – drawer under Abwaschbecken (s03)." },
-      { id:"s03", title:"Kitchen – Abwaschbecken Drawer", duo:"Duo with Jael: Your word part is 'flake'. Combine it with Jael's part into one English word.", riddle:"Combined English word?", code:"snowflake", hint:"Snow + flake.", huntRiddle:"Climb up where book spines stand in rows.", huntFallback:"Corridor OG – bookshelf (s05)." },
+      { id:"s03", title:"Kitchen – Abwaschbecken Drawer", duo:"Duo with Jael: Your part is 'flake'. Combine it with Jael's part into one word.", riddle:"Combined English word?", code:"snowflake", hint:"Snow + flake.", huntRiddle:"Climb up where book spines stand in rows.", huntFallback:"Corridor OG – bookshelf (s05)." },
       { id:"s05", title:"Corridor OG – Bookshelf", riddle:"What is binary 101 in decimal?", code:"5", hint:"4 + 0 + 1.", huntRiddle:"Hot heart in the laundry room.", huntFallback:"Laundry room – boiler (s10)." },
       { id:"s10", title:"Laundry Room – Boiler", riddle:"How many drawers/compartments does the freezer in the UG have?", code:"7", hint:"Check the Tiefkühler in the cellar.", huntRiddle:"Back to the wooden bath plank above the bubbles.", huntFallback:"Bath OG – wooden plank (s06)." },
       { id:"s06", title:"Bath OG – Wooden Plank", riddle:"How many roof windows (Dachfenster) do you have?", code:"3", hint:"Count the slanted skylights.", huntRiddle:"Where summer jackets wait in the UG wardrobe.", huntFallback:"UG storage – wardrobe (s11)." },
-      { id:"s11", title:"UG – Wardrobe", duo:"Duo with Nico: Add your number to Nico's number (without revealing how you got it).", riddle:"Combined sum?", code:"19", hint:"5 + 14.", huntRiddle:"Under the Lavabo in the ground-floor bath.", huntFallback:"Bath EG – under Lavabo (s01)." },
+      { id:"s11", title:"UG – Wardrobe", duo:"Duo with Nico: Add your UG doors (5) to Nico's number.", riddle:"Combined sum?", code:"19", hint:"5 + 14.", huntRiddle:"Where water drains quietly below the Lavabo.", huntFallback:"Bath EG – under Lavabo (s01)." },
       { id:"s01", title:"Bath EG – Under Lavabo", riddle:"How many doors are on the ground floor (EG)?", code:"8", hint:"Count all EG doors.", huntRiddle:"Where the sweet chocolate stash hides.", huntFallback:"UG corridor – chocolate drawer (s09)." },
       { id:"s09", title:"UG – Chocolate Drawer", riddle:"How many windows are on the upper floor (excluding roof windows)?", code:"4", hint:"Standard OG windows.", huntRiddle:"Behind the mirror in the small WC.", huntFallback:"Sep. WC – mirror cabinet (s07)." },
-      { id:"s07", title:"Sep. WC – Mirror Cabinet", duo:"Duo with Noah: Add your number to Noah's number.", riddle:"Combined sum?", code:"13", hint:"5 + 8.", huntRiddle:"Up by the picture ledges in the parents' room.", huntFallback:"Parents' room – picture ledges (s08)." },
+      { id:"s07", title:"Sep. WC – Mirror Cabinet", duo:"Duo with Noah: Add your OG spotlights (5) to Noah's number.", riddle:"Combined sum?", code:"13", hint:"5 + 8.", huntRiddle:"Up by the picture ledges in the parents' room.", huntFallback:"Parents' room – picture ledges (s08)." },
       { id:"s08", title:"Parents – Picture Ledges", riddle:"How many candles are on the Christmas tree?", code:"36", hint:"Three dozen.", huntRiddle:"Head to the tree – your ornament awaits.", huntFallback:"Christmas tree – STAR / 2 dots." }
     ]
   },
@@ -75,12 +75,12 @@ const KIDS = {
     steps: [
       { id:"s04", title:"Windfang – Schuhschrank", riddle:"Wie viele Ebenen hat euer Haus insgesamt (UG, EG und OG)?", code:"3", hint:"Zähle die drei Stockwerke.", huntRiddle:"Von unten nach oben im Bücherregal – welches Fach trägt das Geheimnis?", huntFallback:"Korridor OG – Bücherregal (s05)." },
       { id:"s05", title:"Korridor OG – Bücherregal", riddle:"Wie viele Türen gibt es im UG?", code:"5", hint:"Zähle die Kellertüren.", huntRiddle:"Tauche ab – unter dem Holzbrett an der Badewanne.", huntFallback:"Bad OG – unter Holz-Badewannenablage (s06)." },
-      { id:"s06", title:"Bad OG – unter Holz-Badewannenablage", duo:"Duo mit Noah: Addiere deine Zahl zu Noahs Zahl (ohne zu verraten, wie ihr sie ermittelt habt).", riddle:"Gemeinsame Summe?", code:"28", hint:"13 + 15.", huntRiddle:"Dort, wo für den Winter die Sommerjacken im Keller hängen.", huntFallback:"UG Lagerraum – Kleiderschrank (s11)." },
-      { id:"s11", title:"UG – Kleiderschrank", duo:"Duo mit Yves: Addiere deine Zahl zu Yves' Zahl.", riddle:"Gemeinsame Summe?", code:"19", hint:"14 + 5.", huntRiddle:"Ganz oben im kleinen Raum – innen am Spiegelschrank.", huntFallback:"Sep. WC – Spiegelschrank (s07)." },
+      { id:"s06", title:"Bad OG – unter Holz-Badewannenablage", duo:"Duo mit Noah: Addiere deine UG→EG-Stufen (13) zu Noahs Zahl.", riddle:"Gemeinsame Summe?", code:"28", hint:"13 + 15.", huntRiddle:"Dort, wo für den Winter die Sommerjacken im Keller hängen.", huntFallback:"UG Lagerraum – Kleiderschrank (s11)." },
+      { id:"s11", title:"UG – Kleiderschrank", duo:"Duo mit Yves: Addiere deine UG-Schrankgriffe (14) zu Yves' Zahl.", riddle:"Gemeinsame Summe?", code:"19", hint:"14 + 5.", huntRiddle:"Ganz oben im kleinen Raum – innen am Spiegelschrank.", huntFallback:"Sep. WC – Spiegelschrank (s07)." },
       { id:"s07", title:"Sep. WC – Spiegelschrank", riddle:"Wie viele OG-Fenster habt ihr (ohne Dachfenster)?", code:"4", hint:"Normale Fenster im Obergeschoss.", huntRiddle:"Zurück ins EG zum Abwaschbecken.", huntFallback:"Küche – Abwaschbecken-Schublade (s03)." },
-      { id:"s03", title:"Küche – Abwaschbecken-Schublade", riddle:"Wie viele Schubladen hat der Kühlschrank in der Küche?", code:"3", hint:"Unten im Kühlgerät.", huntRiddle:"Unter dem Lavabo im Bad EG.", huntFallback:"Bad EG – Unterschrank (s01)." },
+      { id:"s03", title:"Küche – Abwaschbecken-Schublade", riddle:"Wie viele Schubladen hat der Kühlschrank in der Küche?", code:"3", hint:"Unten im Kühlgerät.", huntRiddle:"Wo Wasser still abfliesst, tief unterm Lavabo.", huntFallback:"Bad EG – Unterschrank (s01)." },
       { id:"s01", title:"Bad EG – Unterschrank", riddle:"Wie viele Schrankgriffe hat der Korridor im UG?", code:"14", hint:"Doppelt so viele wie 7.", huntRiddle:"Bei den süssen Tafeln im UG-Korridor.", huntFallback:"UG Korridor – Schokoladenschublade (s09)." },
-      { id:"s09", title:"UG – Schokoladenschublade", duo:"Duo mit Jael: Addiere deine Zahl zu Jaels Zahl.", riddle:"Gemeinsame Summe?", code:"14", hint:"7 + 7.", huntRiddle:"Zu den Auflageregalen mit Bildern im Elternschlafzimmer.", huntFallback:"Elternschlafzimmer – Bilder-Auflageregal (s08)." },
+      { id:"s09", title:"UG – Schokoladenschublade", duo:"Duo mit Jael: Addiere deine Solarspeicher-Module (7) zu Jaels Zahl.", riddle:"Gemeinsame Summe?", code:"14", hint:"7 + 7.", huntRiddle:"Zu den Auflageregalen mit Bildern im Elternschlafzimmer.", huntFallback:"Elternschlafzimmer – Bilder-Auflageregal (s08)." },
       { id:"s08", title:"Eltern – Bilder-Auflageregal", riddle:"Wie viele Spotleuchten leuchten im OG?", code:"5", hint:"Schau im Obergeschoss an die Decke.", huntRiddle:"Warmes Herz in der Waschküche.", huntFallback:"Waschküche – Boiler (s10)." },
       { id:"s10", title:"Waschküche – Boiler", riddle:"Wie viele Fächer/Schubladen hat der Tiefkühler im UG?", code:"7", hint:"Wie die Wochentage.", huntRiddle:"Finale am Baum – suche dein Symbol.", huntFallback:"Weihnachtsbaum – Kugel mit DREIECK / 3 Punkte." }
     ]
@@ -92,11 +92,11 @@ const KIDS = {
     ball: "Kugel mit QUADRAT / 4 Punkte",
     steps: [
       { id:"s08", title:"Eltern – Bilder-Auflageregal", riddle:"Durchbreite der Küchentüre in cm (Zahl ohne cm)?", code:"80", hint:"Genau acht Dezimeter.", huntRiddle:"Tauche ab – unter den Duschmitteln am Holzbrett.", huntFallback:"Bad OG – unter Holz-Badewannenablage (s06)." },
-      { id:"s06", title:"Bad OG – unter Holz-Badewannenablage", duo:"Duo mit Nico: Addiere deine Zahl zu Nicos Zahl (ohne zu verraten, wie ihr sie ermittelt habt).", riddle:"Gemeinsame Summe?", code:"28", hint:"15 + 13.", huntRiddle:"Kleiner Raum mit eigenem Spiegelschrank.", huntFallback:"Sep. WC – Spiegelschrank (s07)." },
-      { id:"s07", title:"Sep. WC – Spiegelschrank", duo:"Duo mit Yves: Addiere deine Zahl zu Yves' Zahl.", riddle:"Gemeinsame Summe?", code:"13", hint:"8 + 5.", huntRiddle:"Unter dem Lavabo im Bad EG.", huntFallback:"Bad EG – Unterschrank (s01)." },
-      { id:"s01", title:"Bad EG – Unterschrank", riddle:"Wie viele Türen hat das EG?", code:"8", hint:"Zähle die Türen im Erdgeschoss.", huntRiddle:"Dort, wo der süsse Vorrat steckt.", huntFallback:"UG Korridor – Schokoladenschublade (s09)." },
+      { id:"s06", title:"Bad OG – unter Holz-Badewannenablage", duo:"Duo mit Nico: Addiere deine EG→OG-Stufen (15) zu Nicos Zahl.", riddle:"Gemeinsame Summe?", code:"28", hint:"15 + 13.", huntRiddle:"Kleiner Raum mit eigenem Spiegelschrank.", huntFallback:"Sep. WC – Spiegelschrank (s07)." },
+      { id:"s07", title:"Sep. WC – Spiegelschrank", riddle:"Wie viele Türen hat das EG?", code:"8", hint:"Zähle die Türen im Erdgeschoss.", huntRiddle:"Wo Wasser still abfliesst, tief unterm Lavabo.", huntFallback:"Bad EG – Unterschrank (s01)." },
+      { id:"s01", title:"Bad EG – Unterschrank", riddle:"Wie viele Türen hat das EG (Kontrollfrage)?", code:"8", hint:"Gleiche Zahl wie im EG-Rundgang.", huntRiddle:"Dort, wo der süsse Vorrat steckt.", huntFallback:"UG Korridor – Schokoladenschublade (s09)." },
       { id:"s09", title:"UG – Schokoladenschublade", riddle:"Wie viele Fächer/Schubladen hat der Tiefkühler im UG?", code:"7", hint:"Wie die Wochentage.", huntRiddle:"Zu den Schuhen am Eingang.", huntFallback:"Windfang – Schuhschrank (s04)." },
-      { id:"s04", title:"Windfang – Schuhschrank", duo:"Duo mit Jael: Addiere deine Zahl zu Jaels Zahl.", riddle:"Gemeinsame Summe?", code:"6", hint:"3 + 3.", huntRiddle:"Hoch zu den Büchern im Korridor.", huntFallback:"Korridor OG – Bücherregal (s05)." },
+      { id:"s04", title:"Windfang – Schuhschrank", duo:"Duo mit Jael: Addiere deine Kühlschrank-Schubladen (3) zu Jaels Zahl.", riddle:"Gemeinsame Summe?", code:"6", hint:"3 + 3.", huntRiddle:"Hoch zu den Büchern im Korridor.", huntFallback:"Korridor OG – Bücherregal (s05)." },
       { id:"s05", title:"Korridor OG – Bücherregal", riddle:"Wie viele Dachfenster habt ihr?", code:"3", hint:"Schräge Dachfenster zählen.", huntRiddle:"Dort, wo für den Winter die Sommerjacken im Keller hängen.", huntFallback:"UG Lagerraum – Kleiderschrank (s11)." },
       { id:"s11", title:"UG – Kleiderschrank", riddle:"Wie viele Türen gibt es im UG?", code:"5", hint:"Alle Türen im Kellergeschoss.", huntRiddle:"Zurück zum Abwaschbecken in der Küche.", huntFallback:"Küche – Abwaschbecken-Schublade (s03)." },
       { id:"s03", title:"Küche – Abwaschbecken-Schublade", riddle:"Wie viele Schrankgriffe hat der Korridor im UG?", code:"14", hint:"Doppelt so viele wie 7.", huntRiddle:"Warmes Herz in der Waschküche.", huntFallback:"Waschküche – Boiler (s10)." },
@@ -107,7 +107,7 @@ const KIDS = {
 
 const params = new URLSearchParams(location.search);
 const scanId = (params.get("s") || "").toLowerCase();
-const stateKey = "hunt_state_v7";
+const stateKey = "hunt_state_v8";
 let state = JSON.parse(localStorage.getItem(stateKey) || '{"active":null,"progress":{}}');
 const app = document.getElementById("app");
 let timerInterval = null;
@@ -288,5 +288,4 @@ function renderHunt() {
 if (state.active && KIDS[state.active]) renderHunt(); else renderLogin();
 </script>
 </body>
-</html>
 </html>
