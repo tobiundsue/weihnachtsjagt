@@ -1,291 +1,408 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Weihnachts-Schnitzeljagd</title>
-  <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --warn:#f59e0b; --info:#38bdf8; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
-    .box { max-width:600px; margin:0 auto; background:var(--card); border-radius:16px; padding:22px; box-shadow:0 12px 30px rgba(0,0,0,.35); }
-    h1 { margin:0 0 8px; font-size:1.35rem; }
-    p.muted { color:var(--muted); margin:0 0 14px; line-height:1.45; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    button { background:#334155; color:var(--text); border:0; border-radius:10px; padding:12px 14px; font-size:1rem; cursor:pointer; }
-    button.primary { background:var(--accent); color:#052e16; font-weight:700; }
-    button.hint { background:#475569; font-size:.9rem; margin-top:10px; }
-    button.sim { background:#1e3a5f; color:#bae6fd; font-size:.85rem; margin-top:10px; }
-    button.reset { background:transparent; color:#64748b; font-size:.8rem; padding:6px 0; text-decoration:underline; }
-    input { width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:var(--text); font-size:1rem; margin:10px 0; }
-    .tag { display:inline-block; background:#0f172a; color:var(--info); padding:4px 10px; border-radius:999px; font-size:.82rem; margin-bottom:10px; margin-right:6px; }
-    .notice { background:#0f172a; border-left:4px solid var(--warn); padding:12px; border-radius:8px; margin:12px 0; line-height:1.45; }
-    .duo { border-left-color:var(--info); }
-    .ok { border-left-color:var(--accent); }
-    .row { display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; align-items:center; justify-content:space-between; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Weihnachts-Schnitzeljagd</title>
+<style>
+  :root { --bg:#0d2a22; --card:#16392f; --field:#0b231c; --line:#3f6a5b; --text:#fbf6e9; --muted:#b9cdc2; --gold:#f2c14e; --red:#ff9b85; --ink:#2a1d00; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; padding:16px 16px 40px; background:var(--bg); color:var(--text); font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:560px; margin:0 auto; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:4px 2px 8px; color:var(--muted); font-size:16px; }
+  .top b { color:var(--text); font-size:20px; }
+  .bar { display:flex; gap:5px; margin:0 2px 18px; }
+  .bar i { flex:1; height:8px; border-radius:4px; background:#2a5144; }
+  .bar i.done { background:var(--gold); }
+  .bar i.now { background:var(--text); }
+  .card { background:var(--card); border-radius:18px; padding:22px 20px; }
+  h1 { font-size:26px; line-height:1.2; margin:0 0 12px; text-wrap:balance; }
+  h2 { font-size:19px; margin:26px 0 8px; }
+  p { margin:0 0 14px; }
+  .big { font-size:21px; line-height:1.45; }
+  .muted { color:var(--muted); font-size:16px; }
+  button { font:inherit; min-height:52px; padding:12px 16px; border-radius:12px; border:1px solid var(--line); background:transparent; color:var(--text); cursor:pointer; }
+  button.main { width:100%; background:var(--gold); border-color:var(--gold); color:var(--ink); font-weight:700; }
+  button.wide { width:100%; margin-top:10px; }
+  button.small { min-height:44px; padding:8px 12px; font-size:16px; border:0; color:var(--muted); text-decoration:underline; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid button { min-height:76px; font-size:21px; font-weight:700; }
+  label { display:block; font-size:16px; color:var(--muted); margin-bottom:6px; }
+  input { width:100%; font:inherit; font-size:21px; padding:13px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field); color:var(--text); margin-bottom:12px; }
+  .note { background:var(--field); border-radius:12px; padding:13px 15px; margin:14px 0; }
+  .note.good { color:var(--gold); }
+  .note.bad { color:var(--red); }
+  .num { display:block; font-size:34px; font-weight:800; color:var(--gold); line-height:1.2; overflow-wrap:anywhere; }
+  .foot { display:flex; justify-content:space-between; flex-wrap:wrap; margin-top:12px; }
+  .test { background:var(--red); color:#3a0d00; font-weight:700; text-align:center; border-radius:10px; padding:6px; margin-bottom:12px; font-size:16px; }
+  .symbol { text-align:center; font-size:110px; line-height:1.1; color:var(--gold); }
+  .dots { text-align:center; font-size:30px; letter-spacing:10px; margin:0 0 14px 10px; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:15px; line-height:1.35; }
+  th,td { text-align:left; vertical-align:top; padding:8px 8px 8px 0; border-bottom:1px solid var(--line); }
+  details { border-bottom:1px solid var(--line); padding:10px 0; }
+  summary { cursor:pointer; min-height:32px; }
+</style>
 </head>
 <body>
-<div class="box" id="app"></div>
+<main id="app"></main>
 <script>
-const ALLOW_SIMULATED_SCAN = true; // Für den echten Abend auf false setzen
-const ESCALATION_SECONDS = 300; // 5 Minuten bis zum klaren Ortshinweis
+"use strict";
+/* ============ HIER ANPASSEN ============ */
+const ELTERN_CODE = "2412";      // öffnet den Elternbereich
+const FALLBACK_SEKUNDEN = 300;   // nach 5 Minuten erscheint der klare Ort
 
-const KIDS = {
-  jael: {
-    name: "Jael", lang: "de", pin: "4826",
-    pinPrompt: "Start-PIN: 6 × 8 (erste 2 Ziffern) und 13 × 2 (letzte 2 Ziffern).",
-    pinHint: "Erste zwei Ziffern knapp unter 50, letzte zwei das Doppelte von 13.",
-    ball: "Kugel mit KREIS / 1 Punkt",
-    steps: [
-      { id:"s01", title:"Bad EG – Unterschrank", riddle:"Wie viele Ecken hat ein Quadrat plus Seiten eines Dreiecks?", code:"7", hint:"4 + 3.", huntRiddle:"Wo das Abwaschbecken Wasser schluckt, wartet das nächste Signal.", huntFallback:"Küche – Schublade unter dem Abwaschbecken (s03)." },
-      { id:"s03", title:"Küche – Abwaschbecken-Schublade", duo:"Duo mit Yves: Dein Teil ist 'snow'. Fügt eure beiden Teile zu einem Wort zusammen.", riddle:"Wie heisst das zusammengesetzte Wort?", code:"snowflake", hint:"Schnee + Flocke auf Englisch.", huntRiddle:"Tief unten, wo es süss und dunkel ist.", huntFallback:"UG Korridor – Schokoladenschublade (s09)." },
-      { id:"s09", title:"UG – Schokoladenschublade", duo:"Duo mit Nico: Zähle deine Akku-Elemente (7) und addiere Nicos Zahl.", riddle:"Gemeinsame Summe?", code:"14", hint:"7 + 7.", huntRiddle:"Dort, wo im Winter die Sommerjacken im Keller hängen.", huntFallback:"UG Lagerraum – Kleiderschrank (s11)." },
-      { id:"s11", title:"UG – Kleiderschrank", riddle:"Wie viele Türen gibt es im UG?", code:"5", hint:"Zähle die Türen im Kellergeschoss.", huntRiddle:"Hinter Glas, wo man sich morgens prüft.", huntFallback:"Sep. WC – Spiegelschrank innen (s07)." },
-      { id:"s07", title:"Sep. WC – Spiegelschrank", riddle:"Wie viele Türen gibt es im EG?", code:"8", hint:"Alle Zimmer- und Nebentüren im Erdgeschoss.", huntRiddle:"Zurück zu den Schuhen am Eingang.", huntFallback:"Windfang – Schuhschrank (s04)." },
-      { id:"s04", title:"Windfang – Schuhschrank", duo:"Duo mit Noah: Addiere deine Dachfenster (3) zu Noahs Zahl.", riddle:"Gemeinsame Summe?", code:"6", hint:"3 + 3.", huntRiddle:"Hoch zu den Auflageregalen, auf denen Bilder stehen.", huntFallback:"Elternschlafzimmer – Bilder-Auflageregal (s08)." },
-      { id:"s08", title:"Eltern – Bilder-Auflageregal", riddle:"Wie viele Schubladen hat der Kühlschrank in der Küche?", code:"3", hint:"Unten im Kühlgerät.", huntRiddle:"Tauche ab – unter dem Holzbrett über den Blasen.", huntFallback:"Bad OG – unter Holz-Badewannenablage (s06)." },
-      { id:"s06", title:"Bad OG – unter Holz-Badewannenablage", riddle:"Durchbreite der Küchentüre in cm (Zahl ohne cm)?", code:"80", hint:"Genau acht Dezimeter.", huntRiddle:"Von unten nach oben zwischen den Buchrücken.", huntFallback:"Korridor OG – Bücherregal (s05)." },
-      { id:"s05", title:"Korridor OG – Bücherregal", riddle:"Wie viele Schrankgriffe hat der Korridor im UG?", code:"14", hint:"Doppelt so viele wie 7.", huntRiddle:"Ganz unten beim warmen Herz der Waschküche.", huntFallback:"Waschküche – Boiler (s10)." },
-      { id:"s10", title:"Waschküche – Boiler", riddle:"Wie viele Kerzen brennen am Weihnachtsbaum?", code:"36", hint:"Drei Dutzend.", huntRiddle:"Zurück zum Baum – dein Ornament wartet.", huntFallback:"Weihnachtsbaum – Kugel mit KREIS / 1 Punkt." }
-    ]
-  },
-  yves: {
-    name: "Yves", lang: "en", pin: "7290",
-    pinPrompt: "Start PIN: 9 × 8 (first two digits) and 30 × 3 (last two digits).",
-    pinHint: "Near 70 and just below 100.",
-    ball: "Ornament with STAR / 2 dots",
-    steps: [
-      { id:"s04", title:"Windfang – Shoe Drawer", riddle:"Sequence: 2, 6, 18, ... What number comes next?", code:"54", hint:"Multiply by 3.", huntRiddle:"Where waste disappears under the Abwaschbecken.", huntFallback:"Kitchen – drawer under Abwaschbecken (s03)." },
-      { id:"s03", title:"Kitchen – Abwaschbecken Drawer", duo:"Duo with Jael: Your part is 'flake'. Combine it with Jael's part into one word.", riddle:"Combined English word?", code:"snowflake", hint:"Snow + flake.", huntRiddle:"Climb up where book spines stand in rows.", huntFallback:"Corridor OG – bookshelf (s05)." },
-      { id:"s05", title:"Corridor OG – Bookshelf", riddle:"What is binary 101 in decimal?", code:"5", hint:"4 + 0 + 1.", huntRiddle:"Hot heart in the laundry room.", huntFallback:"Laundry room – boiler (s10)." },
-      { id:"s10", title:"Laundry Room – Boiler", riddle:"How many drawers/compartments does the freezer in the UG have?", code:"7", hint:"Check the Tiefkühler in the cellar.", huntRiddle:"Back to the wooden bath plank above the bubbles.", huntFallback:"Bath OG – wooden plank (s06)." },
-      { id:"s06", title:"Bath OG – Wooden Plank", riddle:"How many roof windows (Dachfenster) do you have?", code:"3", hint:"Count the slanted skylights.", huntRiddle:"Where summer jackets wait in the UG wardrobe.", huntFallback:"UG storage – wardrobe (s11)." },
-      { id:"s11", title:"UG – Wardrobe", duo:"Duo with Nico: Add your UG doors (5) to Nico's number.", riddle:"Combined sum?", code:"19", hint:"5 + 14.", huntRiddle:"Where water drains quietly below the Lavabo.", huntFallback:"Bath EG – under Lavabo (s01)." },
-      { id:"s01", title:"Bath EG – Under Lavabo", riddle:"How many doors are on the ground floor (EG)?", code:"8", hint:"Count all EG doors.", huntRiddle:"Where the sweet chocolate stash hides.", huntFallback:"UG corridor – chocolate drawer (s09)." },
-      { id:"s09", title:"UG – Chocolate Drawer", riddle:"How many windows are on the upper floor (excluding roof windows)?", code:"4", hint:"Standard OG windows.", huntRiddle:"Behind the mirror in the small WC.", huntFallback:"Sep. WC – mirror cabinet (s07)." },
-      { id:"s07", title:"Sep. WC – Mirror Cabinet", duo:"Duo with Noah: Add your OG spotlights (5) to Noah's number.", riddle:"Combined sum?", code:"13", hint:"5 + 8.", huntRiddle:"Up by the picture ledges in the parents' room.", huntFallback:"Parents' room – picture ledges (s08)." },
-      { id:"s08", title:"Parents – Picture Ledges", riddle:"How many candles are on the Christmas tree?", code:"36", hint:"Three dozen.", huntRiddle:"Head to the tree – your ornament awaits.", huntFallback:"Christmas tree – STAR / 2 dots." }
-    ]
-  },
-  nico: {
-    name: "Nico", lang: "de", pin: "3615",
-    pinPrompt: "Herleiten: 3 × 12 (erste 2 Ziffern) und 3 × 5 (letzte 2 Ziffern).",
-    pinHint: "Drei Dutzend und eine Viertelstunde in Minuten.",
-    ball: "Kugel mit DREIECK / 3 Punkte",
-    steps: [
-      { id:"s04", title:"Windfang – Schuhschrank", riddle:"Wie viele Ebenen hat euer Haus insgesamt (UG, EG und OG)?", code:"3", hint:"Zähle die drei Stockwerke.", huntRiddle:"Von unten nach oben im Bücherregal – welches Fach trägt das Geheimnis?", huntFallback:"Korridor OG – Bücherregal (s05)." },
-      { id:"s05", title:"Korridor OG – Bücherregal", riddle:"Wie viele Türen gibt es im UG?", code:"5", hint:"Zähle die Kellertüren.", huntRiddle:"Tauche ab – unter dem Holzbrett an der Badewanne.", huntFallback:"Bad OG – unter Holz-Badewannenablage (s06)." },
-      { id:"s06", title:"Bad OG – unter Holz-Badewannenablage", duo:"Duo mit Noah: Addiere deine UG→EG-Stufen (13) zu Noahs Zahl.", riddle:"Gemeinsame Summe?", code:"28", hint:"13 + 15.", huntRiddle:"Dort, wo für den Winter die Sommerjacken im Keller hängen.", huntFallback:"UG Lagerraum – Kleiderschrank (s11)." },
-      { id:"s11", title:"UG – Kleiderschrank", duo:"Duo mit Yves: Addiere deine UG-Schrankgriffe (14) zu Yves' Zahl.", riddle:"Gemeinsame Summe?", code:"19", hint:"14 + 5.", huntRiddle:"Ganz oben im kleinen Raum – innen am Spiegelschrank.", huntFallback:"Sep. WC – Spiegelschrank (s07)." },
-      { id:"s07", title:"Sep. WC – Spiegelschrank", riddle:"Wie viele OG-Fenster habt ihr (ohne Dachfenster)?", code:"4", hint:"Normale Fenster im Obergeschoss.", huntRiddle:"Zurück ins EG zum Abwaschbecken.", huntFallback:"Küche – Abwaschbecken-Schublade (s03)." },
-      { id:"s03", title:"Küche – Abwaschbecken-Schublade", riddle:"Wie viele Schubladen hat der Kühlschrank in der Küche?", code:"3", hint:"Unten im Kühlgerät.", huntRiddle:"Wo Wasser still abfliesst, tief unterm Lavabo.", huntFallback:"Bad EG – Unterschrank (s01)." },
-      { id:"s01", title:"Bad EG – Unterschrank", riddle:"Wie viele Schrankgriffe hat der Korridor im UG?", code:"14", hint:"Doppelt so viele wie 7.", huntRiddle:"Bei den süssen Tafeln im UG-Korridor.", huntFallback:"UG Korridor – Schokoladenschublade (s09)." },
-      { id:"s09", title:"UG – Schokoladenschublade", duo:"Duo mit Jael: Addiere deine Solarspeicher-Module (7) zu Jaels Zahl.", riddle:"Gemeinsame Summe?", code:"14", hint:"7 + 7.", huntRiddle:"Zu den Auflageregalen mit Bildern im Elternschlafzimmer.", huntFallback:"Elternschlafzimmer – Bilder-Auflageregal (s08)." },
-      { id:"s08", title:"Eltern – Bilder-Auflageregal", riddle:"Wie viele Spotleuchten leuchten im OG?", code:"5", hint:"Schau im Obergeschoss an die Decke.", huntRiddle:"Warmes Herz in der Waschküche.", huntFallback:"Waschküche – Boiler (s10)." },
-      { id:"s10", title:"Waschküche – Boiler", riddle:"Wie viele Fächer/Schubladen hat der Tiefkühler im UG?", code:"7", hint:"Wie die Wochentage.", huntRiddle:"Finale am Baum – suche dein Symbol.", huntFallback:"Weihnachtsbaum – Kugel mit DREIECK / 3 Punkte." }
-    ]
-  },
-  noah: {
-    name: "Noah", lang: "de", pin: "1428",
-    pinPrompt: "Start-PIN: 7 × 2 (erste 2 Ziffern), dann × 2 (letzte 2 Ziffern).",
-    pinHint: "Verdopple 7, dann das Ergebnis nochmals.",
-    ball: "Kugel mit QUADRAT / 4 Punkte",
-    steps: [
-      { id:"s08", title:"Eltern – Bilder-Auflageregal", riddle:"Durchbreite der Küchentüre in cm (Zahl ohne cm)?", code:"80", hint:"Genau acht Dezimeter.", huntRiddle:"Tauche ab – unter den Duschmitteln am Holzbrett.", huntFallback:"Bad OG – unter Holz-Badewannenablage (s06)." },
-      { id:"s06", title:"Bad OG – unter Holz-Badewannenablage", duo:"Duo mit Nico: Addiere deine EG→OG-Stufen (15) zu Nicos Zahl.", riddle:"Gemeinsame Summe?", code:"28", hint:"15 + 13.", huntRiddle:"Kleiner Raum mit eigenem Spiegelschrank.", huntFallback:"Sep. WC – Spiegelschrank (s07)." },
-      { id:"s07", title:"Sep. WC – Spiegelschrank", riddle:"Wie viele Türen hat das EG?", code:"8", hint:"Zähle die Türen im Erdgeschoss.", huntRiddle:"Wo Wasser still abfliesst, tief unterm Lavabo.", huntFallback:"Bad EG – Unterschrank (s01)." },
-      { id:"s01", title:"Bad EG – Unterschrank", riddle:"Wie viele Türen hat das EG (Kontrollfrage)?", code:"8", hint:"Gleiche Zahl wie im EG-Rundgang.", huntRiddle:"Dort, wo der süsse Vorrat steckt.", huntFallback:"UG Korridor – Schokoladenschublade (s09)." },
-      { id:"s09", title:"UG – Schokoladenschublade", riddle:"Wie viele Fächer/Schubladen hat der Tiefkühler im UG?", code:"7", hint:"Wie die Wochentage.", huntRiddle:"Zu den Schuhen am Eingang.", huntFallback:"Windfang – Schuhschrank (s04)." },
-      { id:"s04", title:"Windfang – Schuhschrank", duo:"Duo mit Jael: Addiere deine Kühlschrank-Schubladen (3) zu Jaels Zahl.", riddle:"Gemeinsame Summe?", code:"6", hint:"3 + 3.", huntRiddle:"Hoch zu den Büchern im Korridor.", huntFallback:"Korridor OG – Bücherregal (s05)." },
-      { id:"s05", title:"Korridor OG – Bücherregal", riddle:"Wie viele Dachfenster habt ihr?", code:"3", hint:"Schräge Dachfenster zählen.", huntRiddle:"Dort, wo für den Winter die Sommerjacken im Keller hängen.", huntFallback:"UG Lagerraum – Kleiderschrank (s11)." },
-      { id:"s11", title:"UG – Kleiderschrank", riddle:"Wie viele Türen gibt es im UG?", code:"5", hint:"Alle Türen im Kellergeschoss.", huntRiddle:"Zurück zum Abwaschbecken in der Küche.", huntFallback:"Küche – Abwaschbecken-Schublade (s03)." },
-      { id:"s03", title:"Küche – Abwaschbecken-Schublade", riddle:"Wie viele Schrankgriffe hat der Korridor im UG?", code:"14", hint:"Doppelt so viele wie 7.", huntRiddle:"Warmes Herz in der Waschküche.", huntFallback:"Waschküche – Boiler (s10)." },
-      { id:"s10", title:"Waschküche – Boiler", riddle:"Wie viele Kerzen brennen am Weihnachtsbaum?", code:"36", hint:"Drei Dutzend.", huntRiddle:"Finale am Baum – suche dein Symbol.", huntFallback:"Weihnachtsbaum – Kugel mit QUADRAT / 4 Punkte." }
-    ]
-  }
+// Zahlen aus eurem Haus. Stimmt eine nicht, nur hier ändern: Alle Lösungen rechnen mit.
+const HAUS = {
+  tuerenEG: 8, tuerenUG: 5, spotsOG: 5, fensterOG: 4, dachfenster: 3,
+  kuehlschrankSchubladen: 3, tiefkuehlerFaecher: 7, griffeUG: 14,
+  solarModule: 7, stufenUGEG: 13, stufenEGOG: 15, kerzenBaum: 36
+};
+const HAUS_TEXT = {
+  tuerenEG:"Türen im EG", tuerenUG:"Türen im UG", spotsOG:"Spotleuchten im OG", fensterOG:"Fenster im OG ohne Dachfenster",
+  dachfenster:"Dachfenster", kuehlschrankSchubladen:"Schubladen im Kühlschrank (Küche)", tiefkuehlerFaecher:"Fächer/Schubladen im Tiefkühler (UG)",
+  griffeUG:"Schrankgriffe im Korridor UG", solarModule:"Module im Solarspeicher", stufenUGEG:"Stufen UG bis EG", stufenEGOG:"Stufen EG bis OG", kerzenBaum:"Kerzen am Weihnachtsbaum"
+};
+/* ======================================= */
+
+const TAGS = {
+  "01": { de:"Bad EG: im Unterschrank unter dem Lavabo", en:"Ground floor bathroom: in the cabinet under the washbasin (Lavabo)" },
+  "03": { de:"Küche: in der Schublade beim Abwaschbecken", en:"Kitchen: in the drawer by the sink (Abwaschbecken)" },
+  "04": { de:"Windfang: im Schuhschrank", en:"Entrance (Windfang): in the shoe cabinet" },
+  "05": { de:"Korridor OG: im Bücherregal", en:"Upstairs corridor: in the bookshelf" },
+  "06": { de:"Bad OG: unter der Holz-Badewannenablage", en:"Upstairs bathroom: under the wooden bath tray" },
+  "07": { de:"Separates WC: im Spiegelschrank", en:"Separate WC: in the mirror cabinet" },
+  "08": { de:"Elternschlafzimmer: beim Auflageregal mit den Bildern", en:"Parents' bedroom: at the picture ledge" },
+  "09": { de:"Korridor UG: in der Schokoladenschublade", en:"Basement corridor: in the chocolate drawer" },
+  "10": { de:"Waschküche: beim Boiler", en:"Laundry room: at the boiler" },
+  "11": { de:"Lagerraum UG: im Kleiderschrank", en:"Basement storage room: in the wardrobe" }
 };
 
-const params = new URLSearchParams(location.search);
-const scanId = (params.get("s") || "").toLowerCase();
-const stateKey = "hunt_state_v8";
-let state = JSON.parse(localStorage.getItem(stateKey) || '{"active":null,"progress":{}}');
+// Gemeinsame Duo-Aufgaben. Jedes Kind sieht nur seinen eigenen Teil.
+const DUOS = {
+  jaelYves: { word:true, parts:{
+    jael:{ q:"Wie heisst «Schnee» auf Englisch?", a:"snow", h:"Vier Buchstaben. Der erste Teil von «…man»." },
+    yves:{ q:"Breakfast cereal: corn_____s. Which 5 letters are missing?", a:"flake", h:"It starts with fl… and is also a tiny piece of something." } } },
+  nicoNoah: { parts:{
+    nico:{ q:"Wie viele Stufen hat die Treppe vom UG ins EG?", a:HAUS.stufenUGEG, h:"Geh die Treppe langsam und zähle laut mit." },
+    noah:{ q:"Wie viele Stufen hat die Treppe vom EG ins OG?", a:HAUS.stufenEGOG, h:"Geh die Treppe langsam und zähle laut mit." } } },
+  jaelNico: { parts:{
+    jael:{ q:"Wie viele Module hat euer Solarspeicher?", a:HAUS.solarModule, h:"Schau das Gerät von vorne an und zähle die einzelnen Blöcke." },
+    nico:{ q:"Wie viele Fächer und Schubladen hat der Tiefkühler im UG?", a:HAUS.tiefkuehlerFaecher, h:"So viele, wie die Woche Tage hat." } } },
+  yvesNoah: { parts:{
+    yves:{ q:"How many ceiling spotlights are there upstairs (OG)?", a:HAUS.spotsOG, h:"Go upstairs, look up and count each one once." },
+    noah:{ q:"Wie viele Türen gibt es im EG?", a:HAUS.tuerenEG, h:"Mach eine Runde durchs EG und zähle jede Tür nur einmal." } } },
+  jaelNoah: { parts:{
+    jael:{ q:"Wie viele Dachfenster hat euer Haus?", a:HAUS.dachfenster, h:"Die schrägen Fenster ganz oben." },
+    noah:{ q:"Wie viele Schubladen hat der Kühlschrank in der Küche?", a:HAUS.kuehlschrankSchubladen, h:"Öffne den Kühlschrank und schau nach unten." } } },
+  yvesNico: { parts:{
+    yves:{ q:"How many doors are there in the basement (UG)?", a:HAUS.tuerenUG, h:"Walk through the basement and count each door once." },
+    nico:{ q:"Wie viele Schrankgriffe gibt es im Korridor im UG?", a:HAUS.griffeUG, h:"Fang links an und tippe jeden Griff einmal an." } } }
+};
+
+// Jede Runde: Such-Rätsel (hunt) -> Tag scannen -> Frage (q) oder Duo.
+const KIDS = {
+  jael: { name:"Jael", lang:"de", pin:"4826",
+    pinQ:"Rechne 6 × 8 und 13 × 2. Schreibe die beiden Ergebnisse hintereinander.", pinH:"Das erste Ergebnis liegt knapp unter 50. Das zweite ist das Doppelte von 13.",
+    symbol:"●", dots:1, ball:"Kugel mit Kreis und 1 Punkt",
+    steps:[
+      { tag:"04", hunt:"Paarweise warten wir im Dunkeln. Erst wenn du gehst, dürfen wir mit.", q:"Du mischst Druckfarben: Cyan und Gelb. Welche Farbe entsteht?", a:["grün","green"], h:"Die Farbe des Weihnachtsbaums." },
+      { tag:"06", hunt:"Eine Brücke aus Holz. Darunter ist manchmal ein Meer aus Schaum.", q:"Zähle die Türen im EG und die Türen im UG. Multipliziere die beiden Zahlen.", a:HAUS.tuerenEG*HAUS.tuerenUG, h:"Zähle jede Tür nur einmal, auch wenn du sie von zwei Seiten siehst." },
+      { tag:"11", hunt:"Hier macht der Sommer Winterschlaf, ordentlich auf Bügeln.", duo:"jaelYves" },
+      { tag:"07", hunt:"Ich zeige dir dein Gesicht, aber mein Geheimnis liegt dahinter. Der Raum ist klein.", q:"Ein Geschenk kostet mit 20 % Rabatt noch 40 Franken. Wie viel kostete es vorher?", a:50, h:"40 Franken sind 80 % vom alten Preis. Wie viel sind 10 %?" },
+      { tag:"05", hunt:"Tausend Welten stehen hier Rücken an Rücken. Such von unten nach oben.", q:"Zähle die Spotleuchten im OG. Rechne 2 hoch diese Zahl.", a:2**HAUS.spotsOG, h:"2 hoch 3 heisst 2 × 2 × 2. Mach es gleich mit deiner Zahl." },
+      { tag:"09", hunt:"Kakao, Zucker, Milch: Unter der Erde liegt ein Schatz, den man ziehen muss.", duo:"jaelNico" },
+      { tag:"03", hunt:"Wo Teller baden gehen, lässt sich daneben etwas herausziehen.", q:"Ein Schneekristall hat die Form eines regelmässigen Sechsecks. Wie viele Grad hat ein einzelner Innenwinkel?", a:120, h:"Alle sechs Winkel zusammen ergeben 720 Grad." },
+      { tag:"08", hunt:"Eine schmale Bühne an der Wand. Die Schauspieler stehen still und sind gerahmt.", duo:"jaelNoah" },
+      { tag:"01", hunt:"Unter dem Ort, an dem Hände sauber werden, wohnt ein Rohr. Du musst nicht hoch hinaus.", q:"Zähle die Fenster im OG, aber ohne Dachfenster. Rechne die Zahl hoch zwei.", a:HAUS.fensterOG**2, h:"Hoch zwei heisst: die Zahl mal sich selbst." },
+      { tag:"10", hunt:"Ich bin rund, warm und voll Wasser, aber keine Badewanne. Neben mir dreht sich die Wäsche.", q:"Zähle die Kerzen am Weihnachtsbaum. Verdopple die Zahl.", a:HAUS.kerzenBaum*2, h:"Zähle in Reihen von oben nach unten, dann mal zwei." }
+    ] },
+  yves: { name:"Yves", lang:"en", pin:"7290",
+    pinQ:"Work out 9 × 8 and 30 × 3. Write the two results one after the other.", pinH:"The first is a bit above 70. The second is exactly 90.",
+    symbol:"★", dots:2, ball:"Ornament with a star and 2 dots",
+    steps:[
+      { tag:"10", hunt:"Boss level: a big warm tank full of water. Its neighbour spins your socks.", q:"2, 6, 18, … What comes next?", a:54, h:"Each number is 3 times the one before." },
+      { tag:"08", hunt:"Frames stand on a thin ledge. Sneak into the room of the two house bosses.", q:"Count the drawers and compartments in the basement freezer (Tiefkühler).", a:HAUS.tiefkuehlerFaecher, h:"Open it, count from top to bottom." },
+      { tag:"03", hunt:"Dirty plates respawn clean here. Pull what is right next to it.", duo:"jaelYves" },
+      { tag:"06", hunt:"A wooden bridge over a sea of bubbles. Look below the bridge.", q:"Computers count in binary. What is 1010 as a normal number?", a:10, h:"The places are worth 8, 4, 2, 1. Add those with a 1." },
+      { tag:"09", hunt:"Sweet loot, hidden low in the house. Pull to open the chest.", q:"You start with 5 lives and lose 2. A power-up doubles what is left. How many lives?", a:6, h:"First subtract, then double." },
+      { tag:"01", hunt:"Clean hands start here, on the ground floor. The pipe below guards the secret.", duo:"yvesNoah" },
+      { tag:"05", hunt:"Thousands of worlds, no screen. Scan the rows from bottom to top.", q:"Crack the code: H B N F. Move every letter one step back in the alphabet.", a:"game", h:"H becomes G." },
+      { tag:"11", hunt:"Summer skins are stored here until the season changes.", duo:"yvesNico" },
+      { tag:"04", hunt:"Always in pairs, always at the door, ready to run.", q:"Count the upstairs windows (OG). Leave out the roof windows.", a:HAUS.fensterOG, h:"Check every room upstairs. Only the straight windows count." },
+      { tag:"07", hunt:"Your twin lives here and copies every move. Look behind him, in a very small room.", q:"Count the roof windows (Dachfenster) in your house.", a:HAUS.dachfenster, h:"Only the slanted ones." }
+    ] },
+  nico: { name:"Nico", lang:"de", pin:"3615",
+    pinQ:"Rechne 3 × 12 und 3 × 5. Schreibe die beiden Ergebnisse hintereinander.", pinH:"Zuerst drei Dutzend. Dann eine Viertelstunde in Minuten.",
+    symbol:"▲", dots:3, ball:"Kugel mit Dreieck und 3 Punkten",
+    steps:[
+      { tag:"05", hunt:"Wir haben Rücken, aber keine Beine. Wir haben Blätter, sind aber kein Baum. Such von unten nach oben.", q:"1, 2, 4, 7, 11, … Welche Zahl kommt als Nächstes?", a:16, h:"Schau, wie der Abstand jedes Mal um 1 wächst." },
+      { tag:"07", hunt:"Hebst du links die Hand, hebt der andere sie auch. Such hinter ihm, im kleinsten Raum.", q:"Vorgestern war Montag. Welcher Tag ist übermorgen?", a:["freitag"], h:"Finde zuerst heraus, welcher Tag heute ist." },
+      { tag:"10", hunt:"Ich koche nicht und mache doch Wasser heiss. In meinem Zimmer wird viel gewaschen.", duo:"nicoNoah" },
+      { tag:"01", hunt:"Oben läuft das Wasser über die Hände, unten verschwindet es im Rohr. Öffne die Tür zum Rohr.", q:"Anna steht vor Ben. Carla steht hinter Ben. Wer steht in der Mitte?", a:["ben"], h:"Zeichne drei Punkte auf und schreibe die Namen dazu." },
+      { tag:"11", hunt:"Draussen ist es mir zu kalt. Ich hänge im Keller und warte auf den Juli.", q:"Wie viele Türen gibt es im EG?", a:HAUS.tuerenEG, h:"Mach eine Runde durchs EG und zähle jede Tür nur einmal." },
+      { tag:"08", hunt:"Wir stehen an der Wand und fallen nicht herunter. Nachts schlafen zwei Grosse bei uns.", duo:"jaelNico" },
+      { tag:"04", hunt:"Ich habe eine Zunge, aber keinen Mund. Mein Zuhause ist gleich beim Eingang.", q:"Ich gehe hinauf und hinunter und bewege mich doch nie. Was bin ich?", a:["treppe","dietreppe","einetreppe"], h:"Du bist heute schon oft auf mir gelaufen." },
+      { tag:"09", hunt:"Eckig, braun und süss. Wer uns findet, muss an etwas ziehen, ganz unten im Haus.", duo:"yvesNico" },
+      { tag:"06", hunt:"Ich liege quer über der Wanne und werde selten nass. Schau, was unter mir ist.", q:"Wie viele Spotleuchten gibt es im OG?", a:HAUS.spotsOG, h:"Geh ins OG und schau an die Decke." },
+      { tag:"03", hunt:"Hier wird abgewaschen, aber nicht geduscht. Zieh auf, was gleich daneben ist.", q:"Zähle die Dachfenster und die Schubladen im Kühlschrank. Wie viele sind es zusammen?", a:HAUS.dachfenster+HAUS.kuehlschrankSchubladen, h:"Zähle beides einzeln und rechne dann plus." }
+    ] },
+  noah: { name:"Noah", lang:"de", pin:"1428",
+    pinQ:"Rechne 7 × 2. Verdopple das Ergebnis. Schreibe beide Zahlen hintereinander.", pinH:"Die erste Zahl liegt zwischen 13 und 15. Die zweite ist doppelt so gross.",
+    symbol:"■", dots:4, ball:"Kugel mit Quadrat und 4 Punkten",
+    steps:[
+      { tag:"03", hunt:"Hier nehmen Teller und Tassen ihr Bad. Gleich daneben kannst du etwas aufziehen.", q:"Ich bin aus Schnee und habe oft eine Rübe als Nase. Wer bin ich?", a:["schneemann","einschneemann","derschneemann"], h:"Wenn die Sonne scheint, werde ich immer kleiner." },
+      { tag:"11", hunt:"Die Jacken für warme Tage ruhen sich hier aus, tief unten im Haus.", q:"Wie viele Türen gibt es im UG?", a:HAUS.tuerenUG, h:"Mach eine Runde durchs UG und zähle jede Tür nur einmal." },
+      { tag:"05", hunt:"Hier wohnen Geschichten dicht nebeneinander. Fang unten an und such nach oben.", duo:"nicoNoah" },
+      { tag:"04", hunt:"Kommst du nach Hause, dürfen deine Füsse hier etwas ablegen.", q:"3 Rentiere und 2 Wichtel tanzen. Wie viele Beine tanzen mit?", a:16, h:"Ein Rentier hat 4 Beine, ein Wichtel 2." },
+      { tag:"10", hunt:"Dank mir ist dein Duschwasser schön warm. Ich wohne dort, wo die Wäsche sauber wird.", q:"Wie viele Fenster gibt es im OG? Die Dachfenster zählen nicht.", a:HAUS.fensterOG, h:"Schau in jedes Zimmer im OG. Nur die geraden Fenster zählen." },
+      { tag:"07", hunt:"Lächle mich an, dann lächle ich zurück. Ich hänge in einem ganz kleinen Raum und kann mich öffnen.", duo:"yvesNoah" },
+      { tag:"06", hunt:"Beim Baden kann ich dein Tischchen sein. Ich bin aus Holz. Schau unter mich.", q:"Bringe die Buchstaben in die richtige Reihenfolge: N R T S E. Es leuchtet am Himmel.", a:["stern"], h:"Das Wort beginnt mit ST." },
+      { tag:"01", hunt:"Hier wäschst du dir die Hände, bevor es im EG ans Essen geht. Schau weiter unten, hinter dem Türchen.", duo:"jaelNoah" },
+      { tag:"09", hunt:"Mmh, hier duftet es nach Kakao! Der Vorrat liegt im UG.", q:"Wie viele Fächer und Schubladen hat der Tiefkühler im UG?", a:HAUS.tiefkuehlerFaecher, h:"Öffne ihn und zähle von oben nach unten." },
+      { tag:"08", hunt:"Bilder stehen hier in einer Reihe und schauen zu, wenn Mama und Papa schlafen.", q:"Wie viele Kerzen sind am Weihnachtsbaum?", a:HAUS.kerzenBaum, h:"Zähle in Reihen von oben nach unten. Lass dir Zeit." }
+    ] }
+};
+
+const TXT = {
+  de: { pinT:"Dein Start-Rätsel", pinL:"Deine 4 Ziffern", go:"Los geht's", check:"Prüfen", hint:"Tipp zeigen", wrong:"Noch nicht ganz. Probier es nochmals oder schau dir den Tipp an.",
+    back:"Zurück", round:"Runde", huntT:"Such das nächste Versteck", scan:"Gefunden? Halte dein Handy an den Tag.", clearIn:"Klarer Ort in", clear:"Der Ort:",
+    wrongTag:"Dieser Tag gehört nicht zu deinem Rätsel. Lass ihn dort und such weiter.", okTag:"Richtiger Tag!", early:"Beantworte zuerst diese Frage. Danach geht die Suche weiter.",
+    qT:"Deine Frage", ans:"Deine Antwort", duoT:n=>`Duo mit ${n}`, duo1:"Löse zuerst deinen eigenen Teil.", mineN:"Deine Zahl", mineW:"Dein Wortteil",
+    fetchN:n=>`Geh zu ${n} und frag nach der Zahl für dich. Zähle beide Zahlen zusammen.`, fetchW:n=>`Geh zu ${n} und frag nach dem Wortteil für dich. Setzt beide Teile zu einem Wort zusammen.`,
+    fetchHow:(n,l)=>`${n} tippt dafür auf dem eigenen Handy auf «${l}».`, sum:"Eure gemeinsame Zahl", word:"Euer gemeinsames Wort", duoH:"Vergleicht nochmals eure beiden Teile.",
+    help:"Geschwister helfen", helpT:"Wer braucht deine Hilfe?", helpP:n=>`Dein Teil für ${n}`, tell:n=>`Sag das ${n}:`, switch:"Profil wechseln", parent:"Eltern",
+    finT:"Geschafft! Ab zum Weihnachtsbaum", finP:"Such am Baum diese Markierung:", finW:"Braucht noch jemand deine Hilfe? Dann hilf, bis alle vier am Baum sind.", sim:"Test: Scan auslösen", pend:"Tag erkannt. Wähle zuerst dein Profil." },
+  en: { pinT:"Your start puzzle", pinL:"Your 4 digits", go:"Let's go", check:"Check", hint:"Show hint", wrong:"Not quite. Try again or take the hint.",
+    back:"Back", round:"Round", huntT:"Find the next hiding place", scan:"Found it? Hold your phone to the tag.", clearIn:"Exact place in", clear:"The place:",
+    wrongTag:"This tag is not for your puzzle. Leave it there and keep looking.", okTag:"Right tag!", early:"Answer this question first. Then the hunt goes on.",
+    qT:"Your question", ans:"Your answer", duoT:n=>`Duo with ${n}`, duo1:"Solve your own part first.", mineN:"Your number", mineW:"Your part of the word",
+    fetchN:n=>`Go to ${n} and ask for the number for you. Add both numbers.`, fetchW:n=>`Go to ${n} and ask for the word part for you. Join both parts into one word.`,
+    fetchHow:(n,l)=>`${n} taps “${l}” on their own phone.`, sum:"Your shared number", word:"Your shared word", duoH:"Compare your two parts again.",
+    help:"Help a sibling", helpT:"Who needs your help?", helpP:n=>`Your part for ${n}`, tell:n=>`Tell ${n}:`, switch:"Switch profile", parent:"Parents",
+    finT:"You did it! Go to the Christmas tree", finP:"Look for this mark on the tree:", finW:"Does anyone still need your help? Help until all four are at the tree.", sim:"Test: trigger scan", pend:"Tag found. Choose your profile first." }
+};
+
+/* ---------- Zustand ---------- */
+const KEY = "hunt_state_v9";
 const app = document.getElementById("app");
-let timerInterval = null;
+const fresh = () => ({ active:null, test:false, progress:{} });
+let memory = null, S = load(), timer = null, view = { name:"main" }, flash = null;
 
-function save() { localStorage.setItem(stateKey, JSON.stringify(state)); }
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.progress) return s; } catch (e) {}
+  return memory || fresh();
+}
+function save() { memory = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function prog(k) { return S.progress[k] || (S.progress[k] = { step:0, phase:"search", since:Date.now(), parts:{} }); }
 
-function ensureProgress(kidKey) {
-  if (!state.progress[kidKey]) {
-    state.progress[kidKey] = { step: 0, phase: "riddle", searchStartedAt: null, lastMsg: null };
-  }
-  return state.progress[kidKey];
+// Akzeptiert ?s=1, ?s=01 und ?s=s01
+function readScan() {
+  const m = /^s?(\d{1,2})$/i.exec((new URLSearchParams(location.search).get("s") || "").trim());
+  return m ? m[1].padStart(2, "0") : null;
+}
+let pending = readScan();
+// Scan aus der Adresse entfernen, damit Neuladen ihn nicht wiederholt
+if (location.search) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+
+function applyScan() {
+  if (!pending || !S.active) return;
+  const tag = pending, p = prog(S.active), st = KIDS[S.active].steps[p.step], t = TXT[KIDS[S.active].lang];
+  pending = null;
+  if (!st) return;
+  if (p.phase !== "search") flash = [t.early, ""];
+  else if (st.tag === tag) { p.phase = "question"; flash = [t.okTag, "good"]; save(); }
+  else flash = [t.wrongTag, "bad"];
 }
 
-function resetAll() {
-  if (confirm("Fortschritt wirklich zurücksetzen?")) {
-    localStorage.removeItem(stateKey);
-    state = { active: null, progress: {} };
-    renderLogin();
-  }
+/* ---------- Aufgaben ---------- */
+function norm(v) {
+  let s = String(v).toLowerCase().trim().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/[^a-z0-9]/g,"");
+  if (/^\d+[a-z]+$/.test(s)) s = s.replace(/[a-z]+$/, "");   // «50 Franken» zählt als 50
+  return /^\d+$/.test(s) ? String(Number(s)) : s;
+}
+const matches = (v, a) => norm(v) !== "" && [].concat(a).some(x => norm(x) === norm(v));
+const partnerOf = (duo, k) => Object.keys(DUOS[duo].parts).find(x => x !== k);
+function duoAnswer(duo) {
+  const d = DUOS[duo];
+  return d.word ? d.parts.jael.a + d.parts.yves.a : Object.values(d.parts).reduce((n, x) => n + x.a, 0);
+}
+const answerOf = st => st.duo ? duoAnswer(st.duo) : [].concat(st.a)[0];
+
+function advance(k) {
+  const p = prog(k); p.step++; p.phase = "search"; p.since = Date.now(); save();
 }
 
-function formatSec(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
+/* ---------- Darstellung ---------- */
+const testBar = () => S.test ? `<div class="test">TESTMODUS</div>` : "";
+function flashBox() { const f = flash; flash = null; return f ? `<div class="note ${f[1]}" role="status">${f[0]}</div>` : ""; }
+function on(id, fn) { const e = document.getElementById(id); if (e) e.onclick = fn; }
+function show(name, extra) { view = Object.assign({ name }, extra); render(); scrollTo(0, 0); }
 
-function renderLogin(selectedKey = null) {
-  clearInterval(timerInterval);
-  if (!selectedKey) {
-    app.innerHTML = `
-      <h1>Weihnachts-Schnitzeljagd</h1>
-      <p class="muted">Wähle dein Profil und löse das Start-Rätsel für deine PIN.</p>
-      <div class="grid">
-        ${Object.entries(KIDS).map(([k,v]) => `<button onclick="renderLogin('${k}')">${v.name}</button>`).join("")}
-      </div>
-      <div class="row"><button class="reset" onclick="resetAll()">Testlauf zurücksetzen</button></div>`;
-    return;
-  }
-  const kid = KIDS[selectedKey];
-  app.innerHTML = `
-    <span class="tag">${kid.name}</span>
-    <h1>${kid.lang === "en" ? "PIN Unlock" : "PIN-Starträtsel"}</h1>
-    <p class="muted">${kid.pinPrompt}</p>
-    <input id="pinInput" placeholder="4-stellige PIN" inputmode="numeric" />
-    <button class="primary" id="pinBtn">${kid.lang === "en" ? "Unlock" : "Freischalten"}</button>
-    <button class="hint" id="pinHintBtn">${kid.lang === "en" ? "Need a hint?" : "Kleiner Tipp"}</button>
-    <div id="msg"></div>
-    <div class="row"><button onclick="renderLogin(null)">← Zurück</button></div>`;
-  document.getElementById("pinHintBtn").onclick = () => {
-    document.getElementById("msg").innerHTML = `<div class="notice">${kid.pinHint}</div>`;
+function form(label, btn, numeric) {
+  return `<form id="f" autocomplete="off"><label for="ans">${label}</label>
+    <input id="ans" ${numeric ? 'inputmode="numeric"' : 'autocapitalize="off" spellcheck="false"'}>
+    <button class="main">${btn}</button></form><div id="msg" aria-live="polite"></div>`;
+}
+function wire(t, answer, hint, done) {
+  const msg = document.getElementById("msg");
+  document.getElementById("f").onsubmit = e => {
+    e.preventDefault();
+    if (matches(document.getElementById("ans").value, answer)) done();
+    else msg.innerHTML = `<div class="note bad">${t.wrong}</div>`;
   };
-  document.getElementById("pinBtn").onclick = () => {
-    if (document.getElementById("pinInput").value.trim() === kid.pin) {
-      state.active = selectedKey;
-      ensureProgress(selectedKey);
-      save();
-      renderHunt();
-    } else {
-      document.getElementById("msg").innerHTML = `<div class="notice">${kid.lang === "en" ? "Not quite yet — try the hint." : "Noch nicht ganz – probier den Tipp."}</div>`;
-    }
-  };
+  on("hint", () => { msg.innerHTML = `<div class="note">${hint}</div>`; });
 }
 
-function renderHunt() {
-  clearInterval(timerInterval);
-  const kidKey = state.active;
-  const kid = KIDS[kidKey];
-  const prog = ensureProgress(kidKey);
-  const stepObj = kid.steps[prog.step] || null;
+function render() {
+  clearInterval(timer);
+  if (view.name === "parent") return renderParent();
+  if (!S.active || !KIDS[S.active]) return view.name === "pin" ? renderPin(view.kid) : renderStart();
+  applyScan();
+  if (view.name === "help") return renderHelp();
+  renderGame();
+}
 
-  if (!stepObj) {
-    app.innerHTML = `
-      <span class="tag">${kid.name}</span>
-      <h1>${kid.lang === "en" ? "Final Ornament!" : "Finale am Weihnachtsbaum!"}</h1>
-      <p class="muted">${kid.lang === "en" ? "Look for your ornament:" : "Suche am Baum nach deiner Markierung:"} <strong>${kid.ball}</strong></p>
-      <div class="row">
-        <button onclick="state.active=null;save();renderLogin()">Profil wechseln</button>
-        <button class="reset" onclick="resetAll()">Neu starten</button>
-      </div>`;
-    return;
+function renderStart() {
+  document.documentElement.lang = "de";
+  app.innerHTML = `${testBar()}<div class="card"><h1>Weihnachts-Schnitzeljagd</h1>
+    <p>${pending ? TXT.de.pend : "Vier Kinder, zehn Verstecke, ein Weihnachtsbaum. Wer bist du?"}</p>
+    <div class="grid">${Object.keys(KIDS).map(k => `<button data-k="${k}">${KIDS[k].name}</button>`).join("")}</div></div>
+    <div class="foot"><span></span><button class="small" id="parent">Eltern</button></div>`;
+  app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => show("pin", { kid:b.dataset.k }));
+  on("parent", () => show("parent"));
+}
+
+function renderPin(k) {
+  const kid = KIDS[k], t = TXT[kid.lang];
+  document.documentElement.lang = kid.lang;
+  app.innerHTML = `${testBar()}<div class="top"><b>${kid.name}</b></div><div class="card"><h1>${t.pinT}</h1><p class="big">${kid.pinQ}</p>
+    ${form(t.pinL, t.go, true)}<button class="wide" id="hint">${t.hint}</button></div>
+    <div class="foot"><button class="small" id="back">${t.back}</button></div>`;
+  wire(t, kid.pin, kid.pinH, () => { S.active = k; prog(k); save(); show("main"); });
+  on("back", () => show("main"));
+}
+
+function head(kid, p) {
+  const n = kid.steps.length, t = TXT[kid.lang];
+  return `${testBar()}<div class="top"><b>${kid.name}</b><span>${p.step < n ? `${t.round} ${p.step + 1}/${n}` : ""}</span></div>
+    <div class="bar" aria-hidden="true">${kid.steps.map((_, i) => `<i class="${i < p.step ? "done" : i === p.step ? "now" : ""}"></i>`).join("")}</div>`;
+}
+function foot(t) {
+  return `<button class="wide" id="help">${t.help}</button>
+    <div class="foot"><button class="small" id="switch">${t.switch}</button><button class="small" id="parent">${t.parent}</button></div>`;
+}
+function wireFoot() {
+  on("help", () => show("help"));
+  on("switch", () => { S.active = null; save(); show("main"); });
+  on("parent", () => show("parent"));
+}
+
+function renderGame() {
+  const k = S.active, kid = KIDS[k], p = prog(k), t = TXT[kid.lang], st = kid.steps[p.step];
+  document.documentElement.lang = kid.lang;
+
+  if (!st) {
+    app.innerHTML = `${head(kid, p)}<div class="card"><h1>${t.finT}</h1><p>${t.finP}</p>
+      <div class="symbol" aria-hidden="true">${kid.symbol}</div><div class="dots" aria-hidden="true">${"•".repeat(kid.dots)}</div>
+      <p class="big"><strong>${kid.ball}</strong></p><p class="muted">${t.finW}</p></div>${foot(t)}`;
+    return wireFoot();
   }
 
-  if (prog.phase === "search" && scanId === stepObj.id) {
-    prog.phase = "riddle";
-    prog.searchStartedAt = null;
-    prog.lastMsg = kid.lang === "en" ? `Tag ${scanId.toUpperCase()} scanned! Answer the question.` : `Tag ${scanId.toUpperCase()} gescannt! Jetzt die Frage beantworten.`;
-    save();
-  }
-
-  const scanTag = scanId ? `<span class="tag">Scan: ${scanId}</span>` : "";
-  const statusBox = prog.lastMsg ? `<div class="notice ok">${prog.lastMsg}</div>` : "";
-  const duoBox = stepObj.duo ? `<div class="notice duo"><strong>Team-Aufgabe:</strong> ${stepObj.duo}</div>` : "";
-
-  if (prog.phase === "search") {
-    if (!prog.searchStartedAt) {
-      prog.searchStartedAt = Date.now();
-      save();
-    }
-    const mismatch = scanId && scanId !== stepObj.id
-      ? `<div class="notice">Gescannt wurde <strong>${scanId}</strong> – das ist noch nicht dein aktueller Tag.</div>`
-      : "";
-
-    app.innerHTML = `
-      ${scanTag}<span class="tag">${kid.name}</span><span class="tag">Runde ${prog.step + 1}/${kid.steps.length} · Suche</span>
-      <h1>Suchauftrag</h1>
-      ${statusBox}
-      <div class="notice"><strong>Such-Rätsel:</strong> ${stepObj.huntRiddle}</div>
-      <div id="fallbackBox"></div>
-      ${mismatch}
-      <p class="muted">Halte dein Samsung-Handy an den NFC-Tag, um die Frage freizuschalten.</p>
-      ${ALLOW_SIMULATED_SCAN ? `<button class="sim" id="simBtn">Test: Tag-Scan simulieren (${stepObj.id})</button>` : ""}
-      <div class="row">
-        <button onclick="state.active=null;save();renderLogin()">Profil wechseln</button>
-        <button class="reset" onclick="resetAll()">Neu starten</button>
-      </div>`;
-
-    const updateFallback = () => {
-      const elapsed = Math.floor((Date.now() - prog.searchStartedAt) / 1000);
-      const rem = Math.max(0, ESCALATION_SECONDS - elapsed);
-      const fb = document.getElementById("fallbackBox");
-      if (!fb) return;
-      if (rem === 0) {
-        fb.innerHTML = `<div class="notice duo"><strong>Zusatz-Hinweis (5 Min. erreicht):</strong> ${stepObj.huntFallback}</div>`;
-      } else {
-        fb.innerHTML = `<p class="muted">Klarer Ortshinweis in <strong>${formatSec(rem)}</strong>.</p>`;
-      }
+  if (p.phase === "search") {
+    app.innerHTML = `${head(kid, p)}<div class="card"><h1>${t.huntT}</h1>${flashBox()}<p class="big">${st.hunt}</p>
+      <p>${t.scan}</p><div id="fb"></div>
+      ${S.test ? `<button class="wide" id="sim">${t.sim} (s=${st.tag})</button>` : ""}</div>${foot(t)}`;
+    const tick = () => {
+      const rest = Math.ceil(FALLBACK_SEKUNDEN - (Date.now() - p.since) / 1000);
+      const el = document.getElementById("fb");
+      if (rest <= 0) { clearInterval(timer); el.innerHTML = `<div class="note"><strong>${t.clear}</strong> ${TAGS[st.tag][kid.lang]}</div>`; }
+      else el.innerHTML = `<p class="muted">${t.clearIn} ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}</p>`;
     };
-    updateFallback();
-    timerInterval = setInterval(updateFallback, 1000);
-
-    const simBtn = document.getElementById("simBtn");
-    if (simBtn) simBtn.onclick = () => {
-      prog.phase = "riddle";
-      prog.searchStartedAt = null;
-      prog.lastMsg = `Simulierter Scan für ${stepObj.id} – Frage freigeschaltet.`;
-      save();
-      renderHunt();
-    };
-    return;
+    timer = setInterval(tick, 1000); tick();
+    on("sim", () => { pending = st.tag; render(); });
+    return wireFoot();
   }
 
-  app.innerHTML = `
-    ${scanTag}<span class="tag">${kid.name}</span><span class="tag">Runde ${prog.step + 1}/${kid.steps.length} · Frage</span>
-    <h1>${stepObj.title}</h1>
-    ${statusBox}
-    ${duoBox}
-    <p class="muted">${stepObj.riddle}</p>
-    <input id="ans" placeholder="${kid.lang === "en" ? "Enter answer" : "Antwort eingeben"}" />
-    <button class="primary" id="checkBtn">${kid.lang === "en" ? "Check" : "Prüfen"}</button>
-    <button class="hint" id="hintBtn">${kid.lang === "en" ? "Show hint" : "Tipp anzeigen"}</button>
-    <div id="feedback"></div>
-    <div class="row">
-      <button onclick="state.active=null;save();renderLogin()">Profil wechseln</button>
-      <button class="reset" onclick="resetAll()">Neu starten</button>
-    </div>`;
+  const nextStep = () => { advance(k); show("main"); };
+  if (!st.duo) {
+    app.innerHTML = `${head(kid, p)}<div class="card">${flashBox()}<h1>${t.qT}</h1><p class="big">${st.q}</p>
+      ${form(t.ans, t.check, typeof st.a === "number")}<button class="wide" id="hint">${t.hint}</button></div>${foot(t)}`;
+    wire(t, st.a, st.h, nextStep);
+    return wireFoot();
+  }
 
-  document.getElementById("hintBtn").onclick = () => {
-    document.getElementById("feedback").innerHTML = `<div class="notice">${stepObj.hint}</div>`;
-  };
-  document.getElementById("checkBtn").onclick = () => {
-    const val = document.getElementById("ans").value.trim().toLowerCase();
-    if (val === stepObj.code.toLowerCase()) {
-      prog.lastMsg = null;
-      prog.step += 1;
-      if (prog.step < kid.steps.length) {
-        prog.phase = "search";
-        prog.searchStartedAt = Date.now();
-      }
-      save();
-      renderHunt();
-    } else {
-      document.getElementById("feedback").innerHTML = `<div class="notice">${kid.lang === "en" ? "Almost — try the hint." : "Fast – probier kurz den Tipp."}</div>`;
-    }
-  };
+  const d = DUOS[st.duo], mine = d.parts[k], pk = partnerOf(st.duo, k), pn = KIDS[pk].name;
+  if (!p.parts[st.duo]) {
+    app.innerHTML = `${head(kid, p)}<div class="card">${flashBox()}<h1>${t.duoT(pn)}</h1><p>${t.duo1}</p><p class="big">${mine.q}</p>
+      ${form(d.word ? t.mineW : t.mineN, t.check, !d.word)}<button class="wide" id="hint">${t.hint}</button></div>${foot(t)}`;
+    wire(t, mine.a, mine.h, () => { p.parts[st.duo] = true; save(); show("main"); });
+  } else {
+    app.innerHTML = `${head(kid, p)}<div class="card">${flashBox()}<h1>${t.duoT(pn)}</h1>
+      <div class="note">${d.word ? t.mineW : t.mineN}<span class="num">${mine.a}</span></div>
+      <p class="big">${(d.word ? t.fetchW : t.fetchN)(pn)}</p><p class="muted">${t.fetchHow(pn, TXT[KIDS[pk].lang].help)}</p>
+      ${form(d.word ? t.word : t.sum, t.check, !d.word)}<button class="wide" id="hint">${t.hint}</button></div>${foot(t)}`;
+    wire(t, duoAnswer(st.duo), t.duoH, nextStep);
+  }
+  wireFoot();
 }
 
-if (state.active && KIDS[state.active]) renderHunt(); else renderLogin();
+function renderHelp() {
+  const k = S.active, kid = KIDS[k], p = prog(k), t = TXT[kid.lang], id = view.duo;
+  if (!id) {
+    app.innerHTML = `${head(kid, p)}<div class="card"><h1>${t.helpT}</h1>${flashBox()}
+      ${Object.keys(DUOS).filter(x => DUOS[x].parts[k]).map(x => `<button class="wide" data-d="${x}">${KIDS[partnerOf(x, k)].name}</button>`).join("")}</div>
+      <div class="foot"><button class="small" id="back">${t.back}</button></div>`;
+    app.querySelectorAll("[data-d]").forEach(b => b.onclick = () => show("help", { duo:b.dataset.d }));
+    return on("back", () => show("main"));
+  }
+  const mine = DUOS[id].parts[k], pn = KIDS[partnerOf(id, k)].name, solved = p.parts[id];
+  app.innerHTML = `${head(kid, p)}<div class="card"><h1>${t.helpP(pn)}</h1>${solved
+    ? `<div class="note">${t.tell(pn)}<span class="num">${mine.a}</span></div>`
+    : `<p class="big">${mine.q}</p>${form(t.ans, t.check, !DUOS[id].word)}<button class="wide" id="hint">${t.hint}</button>`}</div>
+    <div class="foot"><button class="small" id="back">${t.back}</button></div>`;
+  if (!solved) wire(t, mine.a, mine.h, () => { p.parts[id] = true; save(); show("help", { duo:id }); });
+  on("back", () => show("main"));
+}
+
+/* ---------- Elternbereich ---------- */
+function renderParent() {
+  document.documentElement.lang = "de";
+  if (!view.ok) {
+    app.innerHTML = `<div class="card"><h1>Elternbereich</h1>${form("Eltern-Code", "Öffnen", true)}</div>
+      <div class="foot"><button class="small" id="back">Zurück</button></div>`;
+    wire({ wrong:"Der Code stimmt nicht." }, ELTERN_CODE, "", () => show("parent", { ok:true }));
+    return on("back", () => show("main"));
+  }
+  const k = S.active, kid = k && KIDS[k], p = k && prog(k), st = kid && kid.steps[p.step];
+  const base = location.origin + location.pathname.replace(/index\.html$/, "");
+  app.innerHTML = `${testBar()}<div class="card"><h1>Elternbereich</h1>
+    ${st ? `<p>${kid.name}, Runde ${p.step + 1}: ${p.phase === "search" ? `sucht Tag ${st.tag} (${TAGS[st.tag].de})` : `Lösung: <strong>${answerOf(st)}</strong>`}</p>
+      <button class="main" id="skip">${p.phase === "search" ? "Frage ohne Scan freischalten" : "Frage überspringen"}</button>` : `<p class="muted">Auf diesem Handy läuft gerade keine Runde.</p>`}
+    <button class="wide" id="test">Testmodus ${S.test ? "ausschalten" : "einschalten"}</button>
+    <button class="wide" id="reset">Dieses Handy zurücksetzen</button>
+    <h2>Adressen für die Tags</h2><div class="scroll"><table>${Object.keys(TAGS).sort().map(x => `<tr><td>${TAGS[x].de}<br><strong>${base}?s=${x}</strong></td></tr>`).join("")}</table></div>
+    <h2>Zahlen im Haus prüfen</h2><table>${Object.keys(HAUS).map(x => `<tr><td>${HAUS_TEXT[x]}</td><td><strong>${HAUS[x]}</strong></td></tr>`).join("")}</table>
+    <h2>Routen und Lösungen</h2>${Object.keys(KIDS).map(x => `<details><summary>${KIDS[x].name} (PIN ${KIDS[x].pin})</summary><div class="scroll"><table>
+      <tr><th>Nr.</th><th>Tag und Ort</th><th>Frage</th><th>Lösung</th></tr>
+      ${KIDS[x].steps.map((s, i) => `<tr><td>${i + 1}</td><td>${s.tag} ${TAGS[s.tag].de}</td><td>${s.duo ? `Duo mit ${KIDS[partnerOf(s.duo, x)].name}: ${DUOS[s.duo].parts[x].q} (${DUOS[s.duo].parts[x].a})` : s.q}</td><td><strong>${answerOf(s)}</strong></td></tr>`).join("")}
+      </table></div></details>`).join("")}</div>
+    <div class="foot"><button class="small" id="back">Zurück zum Spiel</button></div>`;
+  on("skip", () => { if (p.phase === "search") { p.phase = "question"; save(); } else advance(k); show("main"); });
+  on("test", () => { S.test = !S.test; save(); show("parent", { ok:true }); });
+  let armed = false;
+  on("reset", () => {
+    if (!armed) { armed = true; document.getElementById("reset").textContent = "Wirklich alles löschen? Nochmals tippen"; return; }
+    S = fresh(); save(); show("main");
+  });
+  on("back", () => show("main"));
+}
+
+// Jeder Scan öffnet einen neuen Tab. Ältere Tabs übernehmen den neuen Stand.
+addEventListener("storage", e => { if (e.key === KEY || e.key === null) { S = load(); view = { name:"main" }; render(); } });
+render();
 </script>
 </body>
 </html>
